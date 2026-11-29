@@ -9,9 +9,9 @@ var BAL = {
   practice: [17, 20, 22], practiceRand: 6,
   gigWin: [40, 60, 90], gigLose: 15, // ライブハウスの対バン：相手（格下・互角・格上）に勝ったときのSP
   officialWin: 28,
-  baseRating: [1.6, 3.0, 4.6], monthGrow: 0.07, spPerRating: 250, spRatingCap: 3, // SP250で、バンド力の基準(レーティング)が+1
+  baseRating: [1.6, 3.0, 4.6], monthGrow: 0.07, spPerRating: 500, spRatingCap: 3, // SP500で、バンド力の基準(レーティング)が+1（上限+3＝1500SP）
   gigScore: [38, 50, 60], // 対バン相手の得点の目安（学年ごとに +12）
-  accW: 50, powW: 50, // 得点 ＝ 演奏の正確さ(0〜1)×50 ＋ バンド力による加点(最大50)。演奏がパーフェクトでも、バンド力(SP)が低いと満点にならない
+  accW: 50, powW: 50, powFull: 163, // 得点 ＝ 演奏の正確さ(0〜1)×50 ＋ バンド力による加点(最大50)。高3の冬に1500SPで満点（バンド力163）
   talkGain: 2,
   giftGain: { 0: { love: 3, like: 2, normal: 1, dislike: 0 }, 1: { love: 5, like: 4, normal: 2, dislike: 0 }, 2: { love: 8, like: 6, normal: 4, dislike: 1 } } // プレゼントの値段の段階ごと
 };
@@ -31,7 +31,7 @@ function homeRating(sp) {
 function bandPower(sp) { return Math.round(homeRating(sp) * 20); }
 function liveAssist() { return clamp((bandPower() - 30) / 120, 0, 1); }
 /* ライブの得点（0〜100）。正確さだけでなく、バンド力（学年の地力＋SP）が加わる。途中でやめたときは加点なし */
-function powerPart() { return BAL.powW * clamp((bandPower() - 24) / 140, 0, 1); }
+function powerPart() { return BAL.powW * clamp((bandPower() - 24) / (BAL.powFull - 24), 0, 1); }
 function liveScore(acc, aborted) { return Math.min(100, Math.round(acc * BAL.accW + (aborted ? 0 : powerPart()))); }
 
 function addSp(n, why, quiet) {

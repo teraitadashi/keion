@@ -14,7 +14,7 @@ var Story = (function () {
   }
   function appear(ids) { ids.forEach(function (g) { if (GIRLS.indexOf(g) >= 0) S.met[g] = 1; }); }
   /* ---------- 点数・順位 ---------- */
-  function rivalScore(key, y, boost) { var rv = RIVALS[key]; var p = rv ? rv.power : 0.7; return Math.round(20 + p * 30 + y * 17 + (boost || 0) + rnd(-4, 4)); }
+  function rivalScore(key, y, boost) { var rv = RIVALS[key]; var p = rv ? rv.power : 0.7; return Math.round(12 + p * 30 + y * 17 + (boost || 0) + rnd(-4, 4)); }
   function fieldOf(keys, size) {
     var f = keys.map(function (k) { return { key: k, name: RIVALS[k].name, school: RIVALS[k].school }; }), i = 0;
     var pool = shuffle(FAKE); while (f.length < size - 1) { f.push({ key: null, name: pool[i % pool.length], school: '' }); i++; }
@@ -25,7 +25,7 @@ var Story = (function () {
     var songs = o.songs; if (!songs) { var sid = await chooseSong('🎵 演奏する曲を選ぶ', o.title + '。本番で演奏する曲を選んでください。'); songs = [sid]; }
     await Events.bandSay('start');
     var r = await playLive({ title: o.title, songs: songs, bg: o.bg });
-    var f = fieldOf(o.field, o.size || 8), board = f.map(function (b) { var key = b.key, sc = key ? rivalScore(key, y, o.boost) : Math.round(24 + rnd(0, 24) + y * 15 + (o.boost || 0) * 0.5); return { name: b.name, school: b.school, s: sc, me: false }; });
+    var f = fieldOf(o.field, o.size || 8), board = f.map(function (b) { var key = b.key, sc = key ? rivalScore(key, y, o.boost) : Math.round(16 + rnd(0, 24) + y * 15 + (o.boost || 0) * 0.5); return { name: b.name, school: b.school, s: sc, me: false }; });
     board.push({ name: bandName(), school: SCHOOL.name, s: r.score, me: true });
     board.sort(function (a, b) { return b.s - a.s || (a.me ? 1 : -1); });
     var rank = board.findIndex(function (x) { return x.me; }) + 1, pass = rank <= o.passRank;
@@ -352,7 +352,7 @@ var Story = (function () {
     var y = yearOf(); bg('hall'); UI.hide();
     if (S.flags['kcNat' + y]) {
       await R(['n:8月。全国高等学校軽音楽コンテスト 全国大会。…全国のバンドが、ここに集まっている。', 'm:ここが、全国の舞台か。']);
-      var r = await contest({ title: '全国高等学校軽音楽コンテスト 全国大会', bg: 'hall', field: ['phoenix', 'grand', 'zenith', 'oni', 'lunar', 'sunset', 'nanamachi', 'kamiya', 'tokiwa', 'kaze', 'milky'].slice(0, 10), size: 12, passRank: 3, passText: '入賞', boost: 4 + y * 2 });
+      var r = await contest({ title: '全国高等学校軽音楽コンテスト 全国大会', bg: 'hall', field: ['phoenix', 'grand', 'zenith', 'oni', 'lunar', 'sunset', 'nanamachi', 'kamiya', 'tokiwa', 'kaze', 'milky'].slice(0, 10), size: 12, passRank: 3, passText: '入賞', boost: y === 0 ? 9 : 4 + y * 2 });
       var label = r.rank === 1 ? '最優秀賞' : r.rank <= 3 ? '優秀賞' : r.rank <= 6 ? '入賞' : '出場';
       S.res.kc[y] = label + '（' + r.rank + '位）';
       if (r.rank === 1) { S.flags['kcWin' + y] = 1; await R(['anno:normal:最優秀賞…星ヶ丘高校、STAR HILLS！', 'koharu:surprise:やったあ！ 全国一位だよ！', 'm:……やった。やったぞ！']); SND.fanfare(); }
@@ -377,7 +377,7 @@ var Story = (function () {
     await Events.bandSay(r.score >= 64 ? 'good' : 'cheer'); await Events.heartCheck();
   }
   async function saInternal(y) { // y: 1=高2, 2=高3
-    bg('clubroom'); UI.hide(); var milkyBoost = y === 1 ? 6 : 12;
+    bg('clubroom'); UI.hide(); var milkyBoost = y === 1 ? 4 : 10;
     await R(['n:スニーカーエイジの校内選考。審査員は、篠原先生と卒業生の南条先輩。', 'hinata:normal:…お互い、全力で。']);
     var attempt = 0, win = false, res = null;
     while (attempt < (y === 2 ? 2 : 1)) {
