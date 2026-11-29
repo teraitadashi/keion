@@ -313,7 +313,8 @@ async function showSongs() {
   await UI.sheet('<h2>🎵 曲リスト</h2><div class="gl">' + rows + '</div>', [{ id: 'ok', t: 'とじる', cls: 'c' }]);
 }
 /* ---- ギター（デフォルト：ストラトキャスター）。円で買うと「ずっと」使える（新しく始めても残る）。SPで買うと、このストーリーの間だけ使える ---- */
-function guitarSvg(k) { // ギターだけの小さなイラスト（縦向き）
+function guitarSvg(k) { // ギターだけのイラスト。画像（gtricon_*）があればそれを使い、無ければ簡易な絵
+  var u = Art.url('gtricon_' + k); if (u) return '<img src="' + u + '" alt="">';
   var C = { strat: ['#e8a33a', '#f6efe0', '#c8782a'], tele: ['#e9d08a', '#1a1a1a', '#b89a4a'], lespaul: ['#a8261c', '#e8c860', '#5a1010'], mockingbird: ['#f2f2f2', '#1a1a1a', '#9a9aa8'] }[k] || ['#999', '#fff', '#666'];
   var body = { strat: 'M30 56 C20 54 12 58 11 66 C10 72 15 74 14 79 C8 85 7 99 15 107 C22 114 38 114 45 107 C53 99 52 85 46 79 C45 74 50 72 49 66 C48 58 40 54 30 56Z',
     tele: 'M22 58 L38 58 C46 60 51 67 50 76 C54 81 53 92 50 101 C47 111 40 115 30 115 C20 115 13 111 10 101 C7 92 6 81 10 76 C9 67 14 60 22 58Z',
