@@ -133,7 +133,7 @@ var Art = (function () {
     if (u) { el.style.backgroundImage = 'url("' + u + '")'; cv.style.display = 'none'; }
     else { el.style.backgroundImage = 'none'; cv.style.display = 'block'; drawBg(n); }
   }
-  function cg(n) { return url('cg_' + n); }
+  function cg(n) { var g = (n === 'win' || n === 'title') && typeof CFG !== 'undefined' && CFG.guitar && CFG.guitar !== 'strat' ? url('cg_' + n + '_' + CFG.guitar) : null; return g || url('cg_' + n); }
   /* ---- ライブ映像（舞台のカット）。画像があれば使い、無ければ簡易イラストを描く ---- */
   var GCOL = { strat: ['#e8a33a', '#f6e8c0'], tele: ['#e9d08a', '#1a1a1a'], lespaul: ['#a8261c', '#f4d890'], mockingbird: ['#f2f2f2', '#2a2a2a'] };
   function drawGuitar(g, x, y, s, rot, type) {

@@ -196,8 +196,10 @@ def write_parts():
     open(f'{ROOT}/store/spark_prompt_ALL.txt', 'w', encoding='utf-8').write(al); files.append(('ALL', len(al)))
     return files, total
 
+EXTRA_NAMES = ['cg_win_tele', 'cg_win_lespaul', 'cg_win_mockingbird']
+
 def all_names():
-    return [f[:-4] for f, _ in girl_prompts() + boy_prompts() + live_prompts() + bg_cg_prompts()]
+    return [f[:-4] for f, _ in girl_prompts() + boy_prompts() + live_prompts() + bg_cg_prompts()] + EXTRA_NAMES
 
 if __name__ == '__main__':
     files, total = write_parts()
