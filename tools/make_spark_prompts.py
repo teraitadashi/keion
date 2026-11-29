@@ -187,6 +187,13 @@ def write_parts():
             idx.append(f'\n## パート{name}：{title}（{len(ch)}枚）\n' + ''.join(f'- `{f}`\n' for f, d in ch)); n += len(ch)
         total += n
     open(f'{ROOT}/store/spark_prompts.md', 'w', encoding='utf-8').write(''.join(idx))
+    # ワンプロンプト版（全部まとめて1回で貼る）
+    al = HEAD + '\n以下を【手順1〜】の順に、途中で止まらず全部実行してください（合計約300枚）。\n\n【人物・ギター設定】（spark_characters.txt としても保存する）\n' + chars.split('\n', 4)[-1] + '\n'
+    al += '\n【手順0】設定画3枚を作って保存：ref_heroines.png（6人の女の子 hinata, nagi, mahiru, koharu, shizuku, kotori の全身・正面・横並び、白背景、文字なし）／ref_boys.png（男子7人 ren, daiki, go, haruto, masato, shino, leo＋主人公 me の上半身・正面・2段、白背景、文字なし）／ref_guitars.png（4本のエレキギター strat, tele, lespaul, mockingbird の正面、白背景、文字・ロゴなし）。以降は、この3枚と上の設定どおりの人物・ギターで描く。\n'
+    for k, title, items, portrait in parts:
+        al += f'\n【手順{k}：{title}（{len(items)}枚）】\n' + ('共通ルール：\n' + RULE_PORTRAIT if portrait else '共通ルール：\n' + RULE_SCENE) + '\n' + ''.join(f'{i + 1}. 保存名 {f} ＝ {d}\n' for i, (f, d) in enumerate(items))
+    al += '\n【最後に】保存したファイルの一覧を出し、足りない保存名があれば作り直して保存する。\n'
+    open(f'{ROOT}/store/spark_prompt_ALL.txt', 'w', encoding='utf-8').write(al); files.append(('ALL', len(al)))
     return files, total
 
 def all_names():
