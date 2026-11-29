@@ -73,7 +73,7 @@ function showCg(name) { return UI.cg(name); }
 
 /* ---- 1ヶ月の進行 ---- */
 async function runGame() {
-  UI.hud(true);
+  UI.hud(true); UI.status(); // 続きから始めた直後も、保存されている月を表示する
   while (true) {
     S.outfit = {}; UI.hide();
     if (!S.evDone) { await adBreak(); await monthTitle(); await Story.start(S.m); S.evDone = true; save(true); }
@@ -415,6 +415,7 @@ async function boot() {
   $('#tCfg').onclick = function () { SND.unlock(); cfgMenu(); };
   $('#homeBtn').onclick = async function () { SND.click(); if ($('#sheet').classList.contains('on')) return; if (await UI.confirm('ホームへ戻る', 'タイトル画面に戻ります。ここまでの進み具合は保存されています（今月のはじめから再開）。', '戻る', 'やめる')) { location.reload(); } };
   $('#menuBtn').onclick = function () { SND.click(); if ($('#sheet').classList.contains('on')) return; sysMenu(); };
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) SND.refresh(); else save(true); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { SND.recover(); UI.status(); } else save(true); });
+  window.addEventListener('pageshow', function () { SND.recover(); UI.status(); });
 }
 function onErr(e) { console.error(e); UI.toast('エラー：' + (e && e.message || e) + '\nアプリを開き直すと今月のはじめから再開できます'); window.__err = String(e && e.stack || e); }

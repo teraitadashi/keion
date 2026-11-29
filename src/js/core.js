@@ -87,6 +87,12 @@ var SND = (function () {
     setOn: function (v) { on = v; if (!v) { clearInterval(bgmT); bgmT = null; bgmKind = null; } },
     bgm: bgm,
     stopBgm: function () { clearInterval(bgmT); bgmT = null; bgmKind = null; },
+    /* 他のアプリから戻った時：音声の状態を立て直す（止まっていれば作り直し、BGMを再開。次のタップで音が出せる） */
+    recover: function () {
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+      if (ctx && ctx.state !== 'running') { try { ctx.close(); } catch (e) {} ctx = null; out = null; bgmGain = null; }
+      var k = bgmKind; bgmKind = null; clearInterval(bgmT); bgmT = null; if (k) bgm(k);
+    },
     refresh: function () { var k = bgmKind; bgmKind = null; if (ctx && ctx.state !== 'running') { try { ctx.close(); } catch (e) {} ctx = null; } if (k) bgm(k); },
     click: function () { tone(880, 0.06, 'square', 0.04); },
     next: function () { tone(1320, 0.04, 'sine', 0.03); },
