@@ -433,7 +433,7 @@ var Story = (function () {
     await R(['n:リハーサルのステージ袖。バンドの三人で、円陣を組んだ。', 'm:…ここまで来られたのは、みんなのおかげだ。', S.bass + ':' + (S.bass === 'nagi' ? 'normal:…ここまで来たら、悔いなく鳴らし切ろう。' : S.bass === 'ren' ? 'normal:…最後まで、支える。' : 'laugh:思いっきり楽しもうぜ！'), S.drum + ':' + (S.drum === 'mahiru' ? 'laugh:全力でドラム、叩き切る！' : S.drum === 'go' ? 'laugh:ガハハ！ 最高の音を出すぞ！' : 'smile:僕のリズムで、会場を揺らすよ。')]);
     var g = favGirl(); if (g) { var cur = S.outfit[g]; await nar('客席では、' + CH[g].name + 'が、手作りのうちわを掲げて待っている。'); }
     var songs = y === 2 ? ['last', 'mirai'] : ['last'];
-    var r = await contest({ title: 'we are SNEAKER AGES 全国大会', bg: 'final', songs: songs, field: ['grand', 'zenith', 'oni', 'phoenix', 'lunar', 'sunset', 'nanamachi', 'kamiya', 'milky'], size: 20, passRank: 3, passText: '入賞', boost: y === 2 ? 9 : 5 });
+    var r = await contest({ title: 'we are SNEAKER AGES 全国大会', bg: 'final', songs: songs, field: ['grand', 'zenith', 'oni', 'phoenix', 'lunar', 'sunset', 'nanamachi', 'kamiya', 'milky'], size: 20, passRank: 3, passText: '入賞', boost: y === 2 ? 9 : 30 });
     var label = r.rank === 1 ? 'グランプリ' : r.rank === 2 ? '準グランプリ' : r.rank <= 5 ? '入賞' : '出場';
     S.res.sa = label + '（' + r.rank + '位）'; S.flags.saChampion = r.rank === 1 ? 1 : 0;
     if (r.rank === 1) { await R(['anno:normal:第6回 we are SNEAKER AGES 全国大会、グランプリは…', 'anno:normal:県立星ヶ丘高校、STAR HILLS！', 'n:歓声が、ホールを揺らした。', 'koharu:surprise:やった…！ やったよ、%ME%くん！', 'm:……俺たち、頂点に、立ったんだ。']); SND.fanfare(); UI.cg('win'); await wait(window.__auto ? 0 : 1200); UI.cgOff(); }
