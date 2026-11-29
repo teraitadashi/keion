@@ -3,7 +3,7 @@
    ・画面の上：ライブ映像（ギター・ボーカル／ベース／ドラム／全景／観客／照明／応援するヒロイン）。ビートごとに切り替わる
    ・画面の下：レーン。合わせるバーが上から落ちてくるので、下の丸いターゲットに重なった瞬間にタップ */
 var Live = (function () {
-  var WIN = { perfect: 0.05, great: 0.095, good: 0.145 }; // 秒（バンド力で少し広がる）
+  var WIN = { perfect: 0.03, great: 0.06, good: 0.09 }; // 秒（バンド力で少しだけ広がる。ずれが30ms以内でないと完璧にならない）
   var running = false, cfgNow = null;
   function qs(i) { return document.getElementById(i); }
   function build() {
@@ -53,7 +53,7 @@ var Live = (function () {
     return new Promise(function (resolve) {
       var c = cfgNow, song = SONG[id], gtr = c.gtr || 'strat', cv = qs('lvC'), g = cv.getContext('2d');
       var W = cv.width = Math.round(innerWidth * Math.min(2, devicePixelRatio || 1)), H = cv.height = Math.round(innerHeight * Math.min(2, devicePixelRatio || 1)), K = W / innerWidth;
-      var assist = c.assist || 0, win = { perfect: WIN.perfect + assist * 0.012, great: WIN.great + assist * 0.02, good: WIN.good + assist * 0.025 };
+      var assist = c.assist || 0, win = { perfect: WIN.perfect + assist * 0.004, great: WIN.great + assist * 0.007, good: WIN.good + assist * 0.008 };
       var stat = { perfect: 0, great: 0, good: 0, miss: 0 }, N = 0, pts = 0, wsum = 0, combo = 0, maxCombo = 0, tension = se.tension, notes = [], off = 0;
       var ts = window.__ts || 1, startPerf = 0, chart, spb = 60 / song.bpm, leadIn = spb * 4, ended = false, lastBeat = -1, fromFile = false, shownFever = -1;
       var card = qs('lvCard'), sc = qs('lvScore'), cb = qs('lvCombo'), ti = qs('lvTenI'), pending = null;
