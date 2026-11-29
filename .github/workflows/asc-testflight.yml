@@ -1,0 +1,19 @@
+name: asc-testflight
+# TestFlight内部テストの準備。コミットメッセージに [asc-testflight] を含めると実行
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+jobs:
+  testflight:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[asc-testflight]')
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "::add-mask::$ASC_KEY_P8"
+      - run: pip install pyjwt cryptography
+      - run: python3 tools/asc/asc.py testflight

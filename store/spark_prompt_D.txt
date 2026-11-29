@@ -1,0 +1,58 @@
+あなたは画像生成と保存を自動で最後まで実行するエージェントです。確認や質問はせず、以下を全部作って、Googleドライブの「claude」フォルダ内の「spark_keion」フォルダ（無ければ作成）に、指定の保存名のPNGで保存してください。
+・保存名は一字一句そのまま。1枚ずつ必ず保存し、最後に保存済みファイルの一覧を出す。失敗した画像は作り直す。
+
+【共通ルール】
+・背景は必ず純粋なマゼンタ #FF00FF の単色（影・床・文字・枠線なし）。
+・縦長（2:3、1024×1536以上）。腰から上のバストアップ、正面〜やや斜め、画面中央、頭の上に少し余白。
+・日本の青春恋愛アドベンチャーゲームの立ち絵。明るく爽やかなアニメ調、セル塗り、くっきりした線、やわらかい光。
+・全年齢向け（中学生以上が安心して見られる健全な表現）。露出は控えめ。体のラインを強調しない。
+・同じ人物は、どの画像でも顔・髪型・髪色・瞳の色・体格をまったく同じにする（設定画どおり）。制服の細部（エンブレム・ボタン・リボン）も統一。
+・最初に、Googleドライブ「claude」/「spark_keion」の spark_characters.txt（人物・ギター設定）と ref_heroines.png / ref_boys.png / ref_guitars.png を読み込み、設定どおりの人物・ギターで描く。
+
+【パートD：ヒロイン6人・ステージ衣装＋男子7人（46枚）】
+1. 保存名 hinata_stage_normal.png ＝ hinata（朝比奈 ひなた）｜ステージ衣装｜穏やかに微笑む（口は閉じる）
+2. 保存名 hinata_stage_smile.png ＝ hinata（朝比奈 ひなた）｜ステージ衣装｜満面の笑顔（目を細めて口を開けて笑う）
+3. 保存名 hinata_stage_laugh.png ＝ hinata（朝比奈 ひなた）｜ステージ衣装｜口を大きく開けて笑い転げる（目を閉じる）
+4. 保存名 nagi_stage_normal.png ＝ nagi（霧島 凪）｜ステージ衣装｜穏やかに微笑む（口は閉じる）
+5. 保存名 nagi_stage_smile.png ＝ nagi（霧島 凪）｜ステージ衣装｜満面の笑顔（目を細めて口を開けて笑う）
+6. 保存名 nagi_stage_laugh.png ＝ nagi（霧島 凪）｜ステージ衣装｜口を大きく開けて笑い転げる（目を閉じる）
+7. 保存名 mahiru_stage_normal.png ＝ mahiru（桜庭 まひる）｜ステージ衣装｜穏やかに微笑む（口は閉じる）
+8. 保存名 mahiru_stage_smile.png ＝ mahiru（桜庭 まひる）｜ステージ衣装｜満面の笑顔（目を細めて口を開けて笑う）
+9. 保存名 mahiru_stage_laugh.png ＝ mahiru（桜庭 まひる）｜ステージ衣装｜口を大きく開けて笑い転げる（目を閉じる）
+10. 保存名 koharu_stage_normal.png ＝ koharu（一ノ瀬 こはる）｜ステージ衣装｜穏やかに微笑む（口は閉じる）
+11. 保存名 koharu_stage_smile.png ＝ koharu（一ノ瀬 こはる）｜ステージ衣装｜満面の笑顔（目を細めて口を開けて笑う）
+12. 保存名 koharu_stage_laugh.png ＝ koharu（一ノ瀬 こはる）｜ステージ衣装｜口を大きく開けて笑い転げる（目を閉じる）
+13. 保存名 shizuku_stage_normal.png ＝ shizuku（氷室 雫）｜ステージ衣装｜穏やかに微笑む（口は閉じる）
+14. 保存名 shizuku_stage_smile.png ＝ shizuku（氷室 雫）｜ステージ衣装｜満面の笑顔（目を細めて口を開けて笑う）
+15. 保存名 shizuku_stage_laugh.png ＝ shizuku（氷室 雫）｜ステージ衣装｜口を大きく開けて笑い転げる（目を閉じる）
+16. 保存名 kotori_stage_normal.png ＝ kotori（夢野 ことり）｜ステージ衣装｜穏やかに微笑む（口は閉じる）
+17. 保存名 kotori_stage_smile.png ＝ kotori（夢野 ことり）｜ステージ衣装｜満面の笑顔（目を細めて口を開けて笑う）
+18. 保存名 kotori_stage_laugh.png ＝ kotori（夢野 ことり）｜ステージ衣装｜口を大きく開けて笑い転げる（目を閉じる）
+19. 保存名 ren_normal.png ＝ ren（黒瀬 蓮）｜落ち着いた表情（口は閉じる）
+20. 保存名 ren_smile.png ＝ ren（黒瀬 蓮）｜明るく笑う
+21. 保存名 ren_angry.png ＝ ren（黒瀬 蓮）｜きりっと真剣な（または不機嫌な）表情
+22. 保存名 ren_sad.png ＝ ren（黒瀬 蓮）｜悔しそう・悲しそうな表情
+23. 保存名 daiki_normal.png ＝ daiki（白井 大輝）｜落ち着いた表情（口は閉じる）
+24. 保存名 daiki_smile.png ＝ daiki（白井 大輝）｜明るく笑う
+25. 保存名 daiki_angry.png ＝ daiki（白井 大輝）｜きりっと真剣な（または不機嫌な）表情
+26. 保存名 daiki_sad.png ＝ daiki（白井 大輝）｜悔しそう・悲しそうな表情
+27. 保存名 go_normal.png ＝ go（鬼塚 剛）｜落ち着いた表情（口は閉じる）
+28. 保存名 go_smile.png ＝ go（鬼塚 剛）｜明るく笑う
+29. 保存名 go_angry.png ＝ go（鬼塚 剛）｜きりっと真剣な（または不機嫌な）表情
+30. 保存名 go_sad.png ＝ go（鬼塚 剛）｜悔しそう・悲しそうな表情
+31. 保存名 haruto_normal.png ＝ haruto（水谷 陽斗）｜落ち着いた表情（口は閉じる）
+32. 保存名 haruto_smile.png ＝ haruto（水谷 陽斗）｜明るく笑う
+33. 保存名 haruto_angry.png ＝ haruto（水谷 陽斗）｜きりっと真剣な（または不機嫌な）表情
+34. 保存名 haruto_sad.png ＝ haruto（水谷 陽斗）｜悔しそう・悲しそうな表情
+35. 保存名 masato_normal.png ＝ masato（南条 雅人）｜落ち着いた表情（口は閉じる）
+36. 保存名 masato_smile.png ＝ masato（南条 雅人）｜明るく笑う
+37. 保存名 masato_angry.png ＝ masato（南条 雅人）｜きりっと真剣な（または不機嫌な）表情
+38. 保存名 masato_sad.png ＝ masato（南条 雅人）｜悔しそう・悲しそうな表情
+39. 保存名 shino_normal.png ＝ shino（篠原 洋）｜落ち着いた表情（口は閉じる）
+40. 保存名 shino_smile.png ＝ shino（篠原 洋）｜明るく笑う
+41. 保存名 shino_angry.png ＝ shino（篠原 洋）｜きりっと真剣な（または不機嫌な）表情
+42. 保存名 shino_sad.png ＝ shino（篠原 洋）｜悔しそう・悲しそうな表情
+43. 保存名 leo_normal.png ＝ leo（鳳 レオ）｜落ち着いた表情（口は閉じる）
+44. 保存名 leo_smile.png ＝ leo（鳳 レオ）｜明るく笑う
+45. 保存名 leo_angry.png ＝ leo（鳳 レオ）｜きりっと真剣な（または不機嫌な）表情
+46. 保存名 leo_sad.png ＝ leo（鳳 レオ）｜悔しそう・悲しそうな表情

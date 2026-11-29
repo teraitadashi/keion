@@ -1,0 +1,22 @@
+{
+  "name": "keion-story",
+  "version": "2.1.0",
+  "private": true,
+  "description": "軽音部 青春ストーリー（iOSアプリ）",
+  "scripts": {
+    "build:web": "python3 build.py --native",
+    "build:native": "esbuild native/bridge.js --bundle --format=iife --target=es2017 --outfile=www/native.js",
+    "build": "python3 build.py --native && npm run build:native && cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "8.4.2",
+    "@capacitor/core": "8.6.2",
+    "@capacitor/haptics": "8.0.2",
+    "@capacitor/ios": "8.6.2",
+    "@capgo/native-purchases": "8.9.17"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2",
+    "esbuild": "0.28.2"
+  }
+}

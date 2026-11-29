@@ -1,0 +1,11 @@
+node_modules/
+dist/
+www/
+ios/App/Pods/
+ios/App/build/
+ios/DerivedData/
+*.xcuserstate
+.DS_Store
+__pycache__/
+spark_in/
+raw_img/

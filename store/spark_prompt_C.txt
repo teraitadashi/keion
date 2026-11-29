@@ -1,0 +1,60 @@
+あなたは画像生成と保存を自動で最後まで実行するエージェントです。確認や質問はせず、以下を全部作って、Googleドライブの「claude」フォルダ内の「spark_keion」フォルダ（無ければ作成）に、指定の保存名のPNGで保存してください。
+・保存名は一字一句そのまま。1枚ずつ必ず保存し、最後に保存済みファイルの一覧を出す。失敗した画像は作り直す。
+
+【共通ルール】
+・背景は必ず純粋なマゼンタ #FF00FF の単色（影・床・文字・枠線なし）。
+・縦長（2:3、1024×1536以上）。腰から上のバストアップ、正面〜やや斜め、画面中央、頭の上に少し余白。
+・日本の青春恋愛アドベンチャーゲームの立ち絵。明るく爽やかなアニメ調、セル塗り、くっきりした線、やわらかい光。
+・全年齢向け（中学生以上が安心して見られる健全な表現）。露出は控えめ。体のラインを強調しない。
+・同じ人物は、どの画像でも顔・髪型・髪色・瞳の色・体格をまったく同じにする（設定画どおり）。制服の細部（エンブレム・ボタン・リボン）も統一。
+・最初に、Googleドライブ「claude」/「spark_keion」の spark_characters.txt（人物・ギター設定）と ref_heroines.png / ref_boys.png / ref_guitars.png を読み込み、設定どおりの人物・ギターで描く。
+
+【パートC：ヒロイン6人・浴衣と冬服（48枚）】
+1. 保存名 hinata_yukata_normal.png ＝ hinata（朝比奈 ひなた）｜浴衣｜穏やかに微笑む（口は閉じる）
+2. 保存名 hinata_yukata_smile.png ＝ hinata（朝比奈 ひなた）｜浴衣｜満面の笑顔（目を細めて口を開けて笑う）
+3. 保存名 hinata_yukata_shy.png ＝ hinata（朝比奈 ひなた）｜浴衣｜頬を赤らめて照れる（目線を少しそらす）
+4. 保存名 hinata_yukata_laugh.png ＝ hinata（朝比奈 ひなた）｜浴衣｜口を大きく開けて笑い転げる（目を閉じる）
+5. 保存名 nagi_yukata_normal.png ＝ nagi（霧島 凪）｜浴衣｜穏やかに微笑む（口は閉じる）
+6. 保存名 nagi_yukata_smile.png ＝ nagi（霧島 凪）｜浴衣｜満面の笑顔（目を細めて口を開けて笑う）
+7. 保存名 nagi_yukata_shy.png ＝ nagi（霧島 凪）｜浴衣｜頬を赤らめて照れる（目線を少しそらす）
+8. 保存名 nagi_yukata_laugh.png ＝ nagi（霧島 凪）｜浴衣｜口を大きく開けて笑い転げる（目を閉じる）
+9. 保存名 mahiru_yukata_normal.png ＝ mahiru（桜庭 まひる）｜浴衣｜穏やかに微笑む（口は閉じる）
+10. 保存名 mahiru_yukata_smile.png ＝ mahiru（桜庭 まひる）｜浴衣｜満面の笑顔（目を細めて口を開けて笑う）
+11. 保存名 mahiru_yukata_shy.png ＝ mahiru（桜庭 まひる）｜浴衣｜頬を赤らめて照れる（目線を少しそらす）
+12. 保存名 mahiru_yukata_laugh.png ＝ mahiru（桜庭 まひる）｜浴衣｜口を大きく開けて笑い転げる（目を閉じる）
+13. 保存名 koharu_yukata_normal.png ＝ koharu（一ノ瀬 こはる）｜浴衣｜穏やかに微笑む（口は閉じる）
+14. 保存名 koharu_yukata_smile.png ＝ koharu（一ノ瀬 こはる）｜浴衣｜満面の笑顔（目を細めて口を開けて笑う）
+15. 保存名 koharu_yukata_shy.png ＝ koharu（一ノ瀬 こはる）｜浴衣｜頬を赤らめて照れる（目線を少しそらす）
+16. 保存名 koharu_yukata_laugh.png ＝ koharu（一ノ瀬 こはる）｜浴衣｜口を大きく開けて笑い転げる（目を閉じる）
+17. 保存名 shizuku_yukata_normal.png ＝ shizuku（氷室 雫）｜浴衣｜穏やかに微笑む（口は閉じる）
+18. 保存名 shizuku_yukata_smile.png ＝ shizuku（氷室 雫）｜浴衣｜満面の笑顔（目を細めて口を開けて笑う）
+19. 保存名 shizuku_yukata_shy.png ＝ shizuku（氷室 雫）｜浴衣｜頬を赤らめて照れる（目線を少しそらす）
+20. 保存名 shizuku_yukata_laugh.png ＝ shizuku（氷室 雫）｜浴衣｜口を大きく開けて笑い転げる（目を閉じる）
+21. 保存名 kotori_yukata_normal.png ＝ kotori（夢野 ことり）｜浴衣｜穏やかに微笑む（口は閉じる）
+22. 保存名 kotori_yukata_smile.png ＝ kotori（夢野 ことり）｜浴衣｜満面の笑顔（目を細めて口を開けて笑う）
+23. 保存名 kotori_yukata_shy.png ＝ kotori（夢野 ことり）｜浴衣｜頬を赤らめて照れる（目線を少しそらす）
+24. 保存名 kotori_yukata_laugh.png ＝ kotori（夢野 ことり）｜浴衣｜口を大きく開けて笑い転げる（目を閉じる）
+25. 保存名 hinata_winter_normal.png ＝ hinata（朝比奈 ひなた）｜冬服｜穏やかに微笑む（口は閉じる）
+26. 保存名 hinata_winter_smile.png ＝ hinata（朝比奈 ひなた）｜冬服｜満面の笑顔（目を細めて口を開けて笑う）
+27. 保存名 hinata_winter_shy.png ＝ hinata（朝比奈 ひなた）｜冬服｜頬を赤らめて照れる（目線を少しそらす）
+28. 保存名 hinata_winter_laugh.png ＝ hinata（朝比奈 ひなた）｜冬服｜口を大きく開けて笑い転げる（目を閉じる）
+29. 保存名 nagi_winter_normal.png ＝ nagi（霧島 凪）｜冬服｜穏やかに微笑む（口は閉じる）
+30. 保存名 nagi_winter_smile.png ＝ nagi（霧島 凪）｜冬服｜満面の笑顔（目を細めて口を開けて笑う）
+31. 保存名 nagi_winter_shy.png ＝ nagi（霧島 凪）｜冬服｜頬を赤らめて照れる（目線を少しそらす）
+32. 保存名 nagi_winter_laugh.png ＝ nagi（霧島 凪）｜冬服｜口を大きく開けて笑い転げる（目を閉じる）
+33. 保存名 mahiru_winter_normal.png ＝ mahiru（桜庭 まひる）｜冬服｜穏やかに微笑む（口は閉じる）
+34. 保存名 mahiru_winter_smile.png ＝ mahiru（桜庭 まひる）｜冬服｜満面の笑顔（目を細めて口を開けて笑う）
+35. 保存名 mahiru_winter_shy.png ＝ mahiru（桜庭 まひる）｜冬服｜頬を赤らめて照れる（目線を少しそらす）
+36. 保存名 mahiru_winter_laugh.png ＝ mahiru（桜庭 まひる）｜冬服｜口を大きく開けて笑い転げる（目を閉じる）
+37. 保存名 koharu_winter_normal.png ＝ koharu（一ノ瀬 こはる）｜冬服｜穏やかに微笑む（口は閉じる）
+38. 保存名 koharu_winter_smile.png ＝ koharu（一ノ瀬 こはる）｜冬服｜満面の笑顔（目を細めて口を開けて笑う）
+39. 保存名 koharu_winter_shy.png ＝ koharu（一ノ瀬 こはる）｜冬服｜頬を赤らめて照れる（目線を少しそらす）
+40. 保存名 koharu_winter_laugh.png ＝ koharu（一ノ瀬 こはる）｜冬服｜口を大きく開けて笑い転げる（目を閉じる）
+41. 保存名 shizuku_winter_normal.png ＝ shizuku（氷室 雫）｜冬服｜穏やかに微笑む（口は閉じる）
+42. 保存名 shizuku_winter_smile.png ＝ shizuku（氷室 雫）｜冬服｜満面の笑顔（目を細めて口を開けて笑う）
+43. 保存名 shizuku_winter_shy.png ＝ shizuku（氷室 雫）｜冬服｜頬を赤らめて照れる（目線を少しそらす）
+44. 保存名 shizuku_winter_laugh.png ＝ shizuku（氷室 雫）｜冬服｜口を大きく開けて笑い転げる（目を閉じる）
+45. 保存名 kotori_winter_normal.png ＝ kotori（夢野 ことり）｜冬服｜穏やかに微笑む（口は閉じる）
+46. 保存名 kotori_winter_smile.png ＝ kotori（夢野 ことり）｜冬服｜満面の笑顔（目を細めて口を開けて笑う）
+47. 保存名 kotori_winter_shy.png ＝ kotori（夢野 ことり）｜冬服｜頬を赤らめて照れる（目線を少しそらす）
+48. 保存名 kotori_winter_laugh.png ＝ kotori（夢野 ことり）｜冬服｜口を大きく開けて笑い転げる（目を閉じる）

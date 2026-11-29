@@ -1,0 +1,67 @@
+{
+  "bundleId": "jp.teraitadashi.keionstory",
+  "bundleName": "Keion Story",
+  "appName": "軽音部 青春ストーリー",
+  "subtitle": "バンドと恋の高校3年間",
+  "locale": "ja",
+  "primaryCategory": "GAMES",
+  "subcategories": [
+    "GAMES_MUSIC",
+    "GAMES_SIMULATION"
+  ],
+  "ageOverride": "NONE",
+  "keywords": "軽音,軽音部,けいおん,バンド,ギター,ベース,ドラム,音ゲー,リズムゲーム,ライブ,青春,恋愛,高校,学園,ノベル,シミュレーション,告白,文化祭",
+  "promotionalText": "最後まで無料で遊べる！ 軽音部に入った主人公が、バンドの仲間と恋を育てながら、全国の頂点のステージを目指す青春ストーリー。",
+  "description": "ギターが好きなだけの新入生が、高校の軽音部の扉を開いた。\nギターボーカルとして仲間を集め、バンドを組み、3年後の冬に開かれる全国大会の頂点を目指す。そして、大切な人に想いを伝える――。\n\n■リズムゲーム\n曲に合わせて、画面の一箇所をタップするだけ。バーが丸いターゲットに重なる瞬間を狙おう。演奏中は、ギターを弾く主人公、ベース、ドラム、盛り上がる観客や応援するヒロインの映像が次々に切り替わり、本物のライブのような熱気を味わえます。\n\n■バンドを組もう\nベースとドラムは、同じ軽音部の仲間から選べます。誰を選ぶかで、バンドの会話も変わります。\n\n■3年間の青春ストーリー\n高校1年の4月から卒業式まで、全36ヶ月。コンテストの地区予選と全国大会、文化祭ライブ、合宿、夏の海、夏祭り、クリスマス、初詣、バレンタイン。仲間と笑って、悔しがって、少しずつ強くなる。\n\n■6人のヒロイン\nキーボードの同級生、クールなベーシスト、元気なドラマー、世話焼きの幼なじみ、ライバル校のボーカル、ギター初心者の後輩。ひとりひとりに、たくさんの会話とデート、特別なイベントが用意されています。水着や浴衣、ステージ衣装など、季節ごとの表情も楽しめます。\n\n■練習とスキルポイント（SP）\n練習やライブで増えるSPが、バンドの力に。プレゼントやデートでもSPを使うので、音楽と恋のバランスが勝負です。\n\n■エンディング\n大会の結果と、誰に想いを伝えたかで、物語のラストが変わります。ステージで使うギターは、タイプ別に持ち替えられます。\n\n無料で最後まで遊べます。\n\n※本作はフィクションです。登場する人物・団体・学校・バンドは架空のもので、実在のものとは関係ありません。",
+  "supportUrl": "https://teraitadashi.github.io/keion/",
+  "privacyPolicyUrl": "https://teraitadashi.github.io/keion/privacy.html",
+  "copyright": "2026 Tadashi Terai",
+  "contact": {
+    "firstName": "Tadashi",
+    "lastName": "Terai",
+    "email": "teraitadashi@gmail.com"
+  },
+  "reviewNotes": "PURPOSE AND AUDIENCE: \"軽音部 青春ストーリー\" (Keion Story) is a single-player, offline, Japanese-language story and rhythm game about a high-school light-music (rock band) club. The player spends 36 in-game months (three school years) practicing, forming a three-piece band (the player is the guitarist/vocalist and chooses a bassist and a drummer from fellow club members), playing short rhythm-game performances, and building friendships and romance with six fictional classmates. Target audience: teens and adults who like music and school-life stories. No account, no login, no online play, no user-generated content.\n\nHOW TO TEST: Launch the app, tap \"はじめから\" (New Game), keep the default name and tap the gold button. Tap the screen to advance messages. In the first scene a short entrance-audition performance starts: tap anywhere to start, then tap whenever a falling bar overlaps the round target at the bottom of the screen. After the prologue, an action menu appears three times per month: practice (+skill points), live performance (opens the rhythm game), talk, date, gift, etc. In May the player chooses a bassist and a drummer. Contests happen at the end of July/August (Jul-Aug) and in autumn.\n\nIN-APP PURCHASES: (1) Non-consumable \"広告削除＋特典\" (remove ads + bonus): removes the monthly interstitial ad and grants 300 skill points once. (2) Consumable \"スキルポイント +500\": adds 500 skill points to the current save. (3)-(5) Non-consumable guitars: Telecaster-style, Les Paul-style and Mockingbird-style electric guitars (100 JPY each). They only change the guitar shown on stage; the default guitar is free. Purchased guitars stay available when the story is restarted. Skill points can be earned for free by playing, and the whole game can be completed without purchases. A \"Restore Purchases\" button is in the ad notice, in Menu > Shop, in Menu > Guitar, and on the title screen Shop.\n\nEXTERNAL SERVICES: Apple StoreKit for in-app purchases, and Google AdMob (Google Mobile Ads SDK) for one interstitial ad per in-game month from month 3. The App Tracking Transparency prompt is shown before the first ad; the game works fully if tracking is declined.\n\nCONTENT: All characters, schools, bands and tournaments are fictional. Romance is limited to non-explicit dialogue (at most a gentle kiss on the cheek in the ending). Swimsuit illustrations are modest sporty designs suitable for teens. No violence, no alcohol, no gambling. All music is original. REGIONAL: Japan only, Japanese only.",
+  "iap": [
+    {
+      "productId": "fullgame",
+      "type": "NON_CONSUMABLE",
+      "name": "広告削除＋特典",
+      "description": "広告を削除し、SP+300が付きます（買い切り）。",
+      "yen": 100,
+      "reviewNote": "Non-consumable. Removes the monthly full-screen ad and grants 300 skill points once. The whole game is playable for free with ads. Restore Purchases is available in the ad notice and in Menu > Shop."
+    },
+    {
+      "productId": "sp500",
+      "type": "CONSUMABLE",
+      "name": "スキルポイント +500",
+      "description": "スキルポイント（SP）を500補充します。何回でも購入できます。",
+      "yen": 100,
+      "reviewNote": "Consumable. Adds 500 skill points (in-game currency that raises band power and widens rhythm-game timing) to the current save. Skill points can also be earned for free by playing. Buy it from the action menu (SPを補充) or Menu > Shop."
+    },
+    {
+      "productId": "gtr_tele",
+      "type": "NON_CONSUMABLE",
+      "name": "ギター：テレキャスター",
+      "description": "ステージで使うギターを、テレキャスターに変更できます（買い切り）。",
+      "yen": 100,
+      "reviewNote": "Non-consumable cosmetic item. Changes the electric guitar shown in live scenes. Persists across new games. Restore Purchases in Menu > Guitar / Shop."
+    },
+    {
+      "productId": "gtr_lespaul",
+      "type": "NON_CONSUMABLE",
+      "name": "ギター：レスポール",
+      "description": "ステージで使うギターを、レスポールに変更できます（買い切り）。",
+      "yen": 100,
+      "reviewNote": "Non-consumable cosmetic item. Changes the electric guitar shown in live scenes. Persists across new games. Restore Purchases in Menu > Guitar / Shop."
+    },
+    {
+      "productId": "gtr_mockingbird",
+      "type": "NON_CONSUMABLE",
+      "name": "ギター：モッキンバード",
+      "description": "ステージで使うギターを、モッキンバードに変更できます（買い切り）。",
+      "yen": 100,
+      "reviewNote": "Non-consumable cosmetic item. Changes the electric guitar shown in live scenes. Persists across new games. Restore Purchases in Menu > Guitar / Shop."
+    }
+  ]
+}

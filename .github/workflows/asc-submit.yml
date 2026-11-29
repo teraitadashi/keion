@@ -1,0 +1,23 @@
+name: asc-submit
+# 審査提出（[asc-submit] = 確認のみ / [asc-submit-apply] = 審査に提出）
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: '提出する場合は true'
+        default: 'false'
+  push:
+    branches: ['claude/**']
+jobs:
+  submit:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[asc-submit]') || contains(github.event.head_commit.message, '[asc-submit-apply]')
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "::add-mask::$ASC_KEY_P8"
+      - run: pip install pyjwt cryptography
+      - run: python3 tools/asc/asc.py submit ${{ (inputs.apply == 'true' || contains(github.event.head_commit.message, '[asc-submit-apply]')) && '--apply' || '' }}

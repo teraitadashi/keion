@@ -1,0 +1,12 @@
+{
+  "appId": "jp.teraitadashi.keionstory",
+  "appName": "軽音部ストーリー",
+  "webDir": "www",
+  "backgroundColor": "#12081f",
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": false,
+    "scrollEnabled": false,
+    "preferredContentMode": "mobile"
+  }
+}

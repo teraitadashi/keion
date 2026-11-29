@@ -1,0 +1,62 @@
+{
+ "haru": {
+  "title": "春風ディストーション",
+  "bpm": 150,
+  "diff": 1
+ },
+ "ichi": {
+  "title": "はじめの一音",
+  "bpm": 128,
+  "diff": 1
+ },
+ "blue": {
+  "title": "ブルーアワー・スニーカー",
+  "bpm": 140,
+  "diff": 2
+ },
+ "houkago": {
+  "title": "放課後ステージライト",
+  "bpm": 160,
+  "diff": 3
+ },
+ "natsu": {
+  "title": "夏空リバーブ",
+  "bpm": 135,
+  "diff": 2
+ },
+ "himawari": {
+  "title": "ひまわりロックンロール",
+  "bpm": 170,
+  "diff": 3
+ },
+ "namida": {
+  "title": "涙のチューニング",
+  "bpm": 110,
+  "diff": 2
+ },
+ "last": {
+  "title": "ラストコーラスまで",
+  "bpm": 145,
+  "diff": 4
+ },
+ "ame": {
+  "title": "雨上がりのユニゾン",
+  "bpm": 120,
+  "diff": 2
+ },
+ "bunka": {
+  "title": "文化祭ファンファーレ",
+  "bpm": 175,
+  "diff": 3
+ },
+ "ryusei": {
+  "title": "流星ギターソロ",
+  "bpm": 138,
+  "diff": 4
+ },
+ "mirai": {
+  "title": "君と鳴らす未来",
+  "bpm": 152,
+  "diff": 5
+ }
+}

@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style></head><body>
+<canvas id="c" width="1024" height="1024"></canvas>
+<script>
+const W=+location.hash.slice(1)||1024, c=document.getElementById('c'); c.width=c.height=W; const g=c.getContext('2d'); g.scale(W/1024,W/1024);
+let gr=g.createLinearGradient(0,0,0,1024); gr.addColorStop(0,'#1a0a4a'); gr.addColorStop(.55,'#7a2aa8'); gr.addColorStop(1,'#ff5a9a'); g.fillStyle=gr; g.fillRect(0,0,1024,1024);
+// ステージライトの筋
+g.globalAlpha=.18; g.fillStyle='#fff'; for(let i=0;i<6;i++){g.beginPath();g.moveTo(512,-40);g.lineTo(i*210-120,1100);g.lineTo(i*210-20,1100);g.closePath();g.fill();} g.globalAlpha=1;
+// 星
+function star(x,y,r,a){g.save();g.translate(x,y);g.fillStyle='rgba(255,236,150,'+a+')';g.beginPath();for(let i=0;i<10;i++){const rr=i%2?r*.45:r,an=-Math.PI/2+i*Math.PI/5;g.lineTo(Math.cos(an)*rr,Math.sin(an)*rr);}g.closePath();g.fill();g.restore();}
+star(190,200,70,.95);star(850,170,48,.8);star(870,520,36,.7);star(140,560,34,.6);star(700,90,28,.7);
+// ギター（斜め）
+g.save(); g.translate(500,560); g.rotate(-0.62);
+// ネック
+g.fillStyle='#5a3418'; g.fillRect(40,-26,520,52); g.fillStyle='#2a1a10'; for(let i=0;i<9;i++){g.fillRect(90+i*50,-26,4,52);} 
+// ヘッド
+g.fillStyle='#2a1a10'; g.beginPath(); g.moveTo(560,-34); g.lineTo(680,-44); g.lineTo(690,44); g.lineTo(560,34); g.closePath(); g.fill();
+g.fillStyle='#ddd'; for(let i=0;i<3;i++){g.beginPath();g.arc(585+i*34,-52+0,0,0,7);g.fill();}
+// ボディ
+let bg=g.createRadialGradient(-120,-60,20,-60,0,260); bg.addColorStop(0,'#ffd23a'); bg.addColorStop(.55,'#ff8a1a'); bg.addColorStop(1,'#a8260c');
+g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=40; g.shadowOffsetY=20; g.fillStyle=bg; g.strokeStyle='#2a0a04'; g.lineWidth=12;
+g.beginPath(); g.ellipse(-175,0,125,150,0,0,7); g.ellipse(-35,0,95,120,0,0,7); g.fill(); g.beginPath(); g.ellipse(45,-100,50,26,-.6,0,7); g.fill(); g.beginPath(); g.ellipse(45,100,50,26,.6,0,7); g.fill(); g.shadowColor='transparent';
+g.beginPath(); g.ellipse(-175,0,125,150,0,0,7); g.stroke(); g.beginPath(); g.ellipse(-35,0,95,120,0,0,7); g.stroke();
+g.beginPath(); g.ellipse(-175,0,119,144,0,0,7); g.ellipse(-35,0,89,114,0,0,7); g.fill();
+g.fillStyle='#f6ecd0'; g.beginPath(); g.ellipse(-120,0,100,70,0,0,7); g.fill();
+g.fillStyle='#ccc'; g.fillRect(-190,-36,16,72); g.fillRect(-120,-36,16,72); g.fillRect(-50,-36,16,72);
+g.strokeStyle='rgba(255,255,255,.8)'; g.lineWidth=3; for(let i=0;i<6;i++){g.beginPath();g.moveTo(-250+i*2,-12+i*5);g.lineTo(680,-12+i*5);g.stroke();}
+g.restore();
+// 音符
+function note(x,y,s,col){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle=col;g.strokeStyle=col;g.lineWidth=10;g.beginPath();g.ellipse(0,0,26,19,-.4,0,7);g.fill();g.beginPath();g.moveTo(22,-4);g.lineTo(22,-110);g.lineTo(70,-90);g.stroke();g.restore();}
+note(820,330,1.4,'#fff6c8'); note(260,330,1,'#ffd6f0'); note(880,760,.9,'#ffd6f0');
+</script></body></html>

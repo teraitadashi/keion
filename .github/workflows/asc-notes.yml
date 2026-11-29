@@ -1,0 +1,23 @@
+name: asc-notes
+# 審査メモだけを更新（審査差し戻し後）
+on:
+  push:
+    branches: ['claude/**']
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: '提出する場合は true'
+        default: 'false'
+jobs:
+  submit:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[asc-notes-apply]')
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "::add-mask::$ASC_KEY_P8"
+      - run: pip install pyjwt cryptography
+      - run: python3 tools/asc/asc.py notes --apply
