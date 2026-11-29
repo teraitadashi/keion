@@ -124,9 +124,9 @@ var IAP_SP = IAP_PREFIX + 'sp500', IAP_SP_YEN = 100, IAP_SP_AMOUNT = 500;
 /* ギター（買い切り・各100円。またはSPで購入＝そのストーリーの間だけ使える）。円での購入は端末のApp Store購入履歴で管理し、ストーリーをやり直しても所有は消えない。SPで買った分はセーブデータ(S.gtrSp)に入り、新しいストーリーには持ち越せない */
 var GUITARS = {
   strat: { name: 'ストラトキャスター', short: 'ストラト', yen: 0, pid: null, desc: 'ダブルカッタウェイの定番モデル。明るく抜けるクリアな音。（最初から使えます）', color: '#e8a33a' },
-  tele: { name: 'テレキャスター', short: 'テレキャス', yen: 100, sp: 150, pid: IAP_PREFIX + 'gtr_tele', desc: 'シンプルなシングルカッタウェイ。歯切れのいいカッティングが得意。', color: '#e9d08a' },
-  lespaul: { name: 'レスポール', short: 'レスポール', yen: 100, sp: 220, pid: IAP_PREFIX + 'gtr_lespaul', desc: '重厚で太いサウンドの王道ハードロックモデル。', color: '#a8261c' },
-  mockingbird: { name: 'モッキンバード', short: 'モッキンバード', yen: 100, sp: 300, pid: IAP_PREFIX + 'gtr_mockingbird', desc: '鋭く尖った個性派ボディ。ステージで一番目立つ一本。', color: '#f2f2f2' }
+  tele: { name: 'テレキャスター', short: 'テレキャス', yen: 100, sp: 500, pid: IAP_PREFIX + 'gtr_tele', desc: 'シンプルなシングルカッタウェイ。歯切れのいいカッティングが得意。', color: '#e9d08a' },
+  lespaul: { name: 'レスポール', short: 'レスポール', yen: 100, sp: 500, pid: IAP_PREFIX + 'gtr_lespaul', desc: '重厚で太いサウンドの王道ハードロックモデル。', color: '#a8261c' },
+  mockingbird: { name: 'モッキンバード', short: 'モッキンバード', yen: 100, sp: 500, pid: IAP_PREFIX + 'gtr_mockingbird', desc: '鋭く尖った個性派ボディ。ステージで一番目立つ一本。', color: '#f2f2f2' }
 };
 var GUITAR_IDS = ['strat', 'tele', 'lespaul', 'mockingbird'];
 var Store = (function () {
