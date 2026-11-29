@@ -352,7 +352,7 @@ var Story = (function () {
     var y = yearOf(); bg('hall'); UI.hide();
     if (S.flags['kcNat' + y]) {
       await R(['n:8月。全国高等学校軽音楽コンテスト 全国大会。…全国のバンドが、ここに集まっている。', 'm:ここが、全国の舞台か。']);
-      var r = await contest({ title: '全国高等学校軽音楽コンテスト 全国大会', bg: 'hall', field: ['phoenix', 'grand', 'zenith', 'oni', 'lunar', 'sunset', 'nanamachi', 'kamiya', 'tokiwa', 'kaze', 'milky'].slice(0, 10), size: 12, passRank: 3, passText: '入賞', boost: y === 0 ? 9 : 4 + y * 2 });
+      var r = await contest({ title: '全国高等学校軽音楽コンテスト 全国大会', bg: 'hall', field: ['phoenix', 'grand', 'zenith', 'oni', 'lunar', 'sunset', 'nanamachi', 'kamiya', 'tokiwa', 'kaze', 'milky'].slice(0, 10), size: 12, passRank: 3, passText: '入賞', boost: y === 0 ? 12 : 4 + y * 2 });
       var label = r.rank === 1 ? '最優秀賞' : r.rank <= 3 ? '優秀賞' : r.rank <= 6 ? '入賞' : '出場';
       S.res.kc[y] = label + '（' + r.rank + '位）';
       if (r.rank === 1) { S.flags['kcWin' + y] = 1; await R(['anno:normal:最優秀賞…星ヶ丘高校、STAR HILLS！', 'koharu:surprise:やったあ！ 全国一位だよ！', 'm:……やった。やったぞ！']); SND.fanfare(); }
