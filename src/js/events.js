@@ -55,7 +55,7 @@ var Events = (function () {
     for (var i = 0; i < ev.L.length; i++) { var p = ev.L[i].split(':'); var t = p.slice(p[0] === 'g' ? 2 : 1).join(':'); if (p[0] === 'g') await say(g, t, p[1]); else if (p[0] === 'm') await me(t); else await nar(t); }
     var k = await choose(ev.Q.map(function (o, i) { return { t: o[0], v: i }; })); var q = ev.Q[k]; var rs = q[1].split('|');
     for (var j = 0; j < rs.length; j++) { var r = rs[j].split(':'); var tt = r.slice(r[0] === 'g' ? 2 : 1).join(':'); if (r[0] === 'g') await say(g, tt, r[1]); else await nar(tt); }
-    addAff(g, q[2], false, true); delete S.outfit[g]; SND.heart();
+    addAff(g, Math.max(1, Math.round(q[2] / 2.5)), false, 'event'); delete S.outfit[g]; SND.heart();
   }
   /* 好感度が条件を超えた子の恋愛イベントを、月の終わりに1つだけ起こす */
   async function heartCheck() {
@@ -149,7 +149,7 @@ var Events = (function () {
     else if (k === 2) await nar('見つめていると、' + CH[g].name + 'が気づいて、そっと目をそらした。');
     else await nar('二人で笑い合った。');
     await say(g, V[2].split(':').slice(2).join(':'), V[2].split(':')[1]);
-    addAff(g, 7, false, true); S.dates[g] = (S.dates[g] || 0) + 1; delete S.outfit[g]; SND.heart(); return g;
+    addAff(g, 5, false, 'spend'); S.dates[g] = (S.dates[g] || 0) + 1; delete S.outfit[g]; SND.heart(); return g;
   }
   function lvLine(g) { return affLv(g) >= 2 ? 'そっと隣に寄る' : '少しだけ歩幅を合わせる'; }
   return { bandSay: bandSay, bmSay: bmSay, heartCheck: heartCheck, partnerEvent: partnerEvent, HE: HE, EVV: EVV, PEV: PEV, BML: BML };

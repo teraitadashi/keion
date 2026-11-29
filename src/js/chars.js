@@ -34,7 +34,7 @@ var CH = {
 };
 var BASS_CAND = ['nagi', 'ren', 'daiki'], DRUM_CAND = ['mahiru', 'go', 'haruto'];
 var LV_NAME = ['顔見知り', '友達', '仲良し', '気になる人', '特別な人'];
-function affLv(g) { var a = (S && S.aff[g]) || 0; return a >= 80 ? 4 : a >= 60 ? 3 : a >= 40 ? 2 : a >= 20 ? 1 : 0; }
+function affLv(g) { var a = (S && S.aff[g]) || 0; return a >= 92 ? 4 : a >= 70 ? 3 : a >= 45 ? 2 : a >= 20 ? 1 : 0; }
 function inBand(id) { return !!S && (S.bass === id || S.drum === id); }
 
 /* ===== 軽音部の活動と対バン相手 ===== */
@@ -55,7 +55,7 @@ var RIVALS = { // 対戦バンド（全部架空）
 var BG_OUTFIT = { // 背景→着る服（月による例外は outfitFor）
   gate: 'uniform', class: 'uniform', roof: 'uniform', library: 'uniform', music: 'uniform', clubroom: 'uniform', sakura: 'uniform', corridor: 'uniform', schoolfes: 'stage',
   street: 'casual', cafe: 'casual', amusement: 'casual', aquarium: 'casual', riverside: 'casual', kyoto: 'casual', home: 'casual', station: 'casual', shop: 'casual', studio: 'casual',
-  beach: 'swim', pool: 'swim', festival: 'yukata', shrine: 'winter', livehouse: 'stage', backstage: 'stage', hall: 'stage', final: 'stage', camp: 'casual'
+  beach: 'swim', pool: 'swim', festival: 'yukata', shrine: 'winter', livehouse: 'stage', backstage: 'stage', hall: 'stage', final: 'stage', camp: 'casual', nightstreet: 'casual'
 };
 function outfitFor(bgName, mon, forceOutfit) {
   if (forceOutfit) return forceOutfit;

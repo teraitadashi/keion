@@ -51,10 +51,10 @@ var Live = (function () {
   var SHOUTS = ['いくぞーーっ！', 'ついてこい！', 'まだまだぁ！', '声出せーー！', 'ラスサビ行くよ！', '最高だ！', 'もっと！もっと！', '全員ジャンプ！'];
   function playSong(se, id) {
     return new Promise(function (resolve) {
-      var c = cfgNow, song = SONG[id], gtr = c.gtr || 'strat', ctx = SND.ctx(), out = SND.dest(), cv = qs('lvC'), g = cv.getContext('2d');
+      var c = cfgNow, song = SONG[id], gtr = c.gtr || 'strat', cv = qs('lvC'), g = cv.getContext('2d');
       var W = cv.width = Math.round(innerWidth * Math.min(2, devicePixelRatio || 1)), H = cv.height = Math.round(innerHeight * Math.min(2, devicePixelRatio || 1)), K = W / innerWidth;
       var assist = c.assist || 0, win = { perfect: WIN.perfect + assist * 0.012, great: WIN.great + assist * 0.02, good: WIN.good + assist * 0.025 };
-      var stat = { perfect: 0, great: 0, good: 0, miss: 0 }, N = 0, pts = 0, wsum = 0, combo = 0, maxCombo = 0, tension = se.tension, notes = [], off = (CFG.offset || 0) / 1000;
+      var stat = { perfect: 0, great: 0, good: 0, miss: 0 }, N = 0, pts = 0, wsum = 0, combo = 0, maxCombo = 0, tension = se.tension, notes = [], off = 0;
       var ts = window.__ts || 1, startPerf = 0, chart, spb = 60 / song.bpm, leadIn = spb * 4, ended = false, lastBeat = -1, fromFile = false, shownFever = -1;
       var card = qs('lvCard'), sc = qs('lvScore'), cb = qs('lvCombo'), ti = qs('lvTenI'), pending = null;
       qs('lvTitle').textContent = '♪ ' + song.t; sc.textContent = '0'; cb.textContent = ''; ti.style.width = (tension * 100) + '%';
@@ -70,19 +70,21 @@ var Live = (function () {
       var started = false;
       function begin() {
         if (started) return; started = true; card.className = ''; SND.unlock();
-        var ctx2 = SND.ctx(), out2 = SND.dest();
-        var p = ctx2 ? Songs.start(ctx2, out2, id, gtr, 0.35) : Promise.resolve({ startAt: 0.35, chart: Songs.get(id).chart, song: song, stop: function () {} });
-        p.then(function (pl) {
-          pending = pl; chart = pl.chart; fromFile = pl.fromFile; if (fromFile) { spb = 60 / (chart.bpm || song.bpm); leadIn = 0; }
-          var now0 = performance.now(), ct0 = ctx2 ? ctx2.currentTime : 0, lat = ctx2 && ctx2.outputLatency ? ctx2.outputLatency : (ctx2 && ctx2.baseLatency ? ctx2.baseLatency : 0);
-          startPerf = now0 + (pl.startAt - ct0) * 1000 + lat * 1000;
-          notes = chart.notes.map(function (t, i) { return { t: t, i: i, big: false, state: 0 }; });
-          chart.big.forEach(function (bt) { notes.forEach(function (nn) { if (Math.abs(nn.t - bt) < 0.001) nn.big = true; }); });
-          N = notes.length; notes.forEach(function (n) { if (n.big) N += 0; });
-          raf = requestAnimationFrame(frame);
-          // 最初の映像
-          showShot(se, { kind: 'wide', gtr: gtr, n: 1, energy: tension, hue: song.hue, seed: 7, level: 'low' }, 'cut');
-        });
+        // 曲の音は「効果音オフ」でも必ず鳴らす。AudioContextが動き出すまで待ってから再生を始める（iPhoneで音が出ない・ずれる対策）
+        SND.ready().then(function (ctx2) {
+          var out2 = SND.dest(true);
+          var p = ctx2 ? Songs.start(ctx2, out2, id, gtr, 0.35) : Promise.resolve({ startAt: 0.35, chart: Songs.get(id).chart, song: song, stop: function () {} });
+          return p.then(function (pl) {
+            pending = pl; chart = pl.chart; fromFile = pl.fromFile; if (fromFile) { spb = 60 / (chart.bpm || song.bpm); leadIn = 0; }
+            var now0 = performance.now(), ct0 = ctx2 ? ctx2.currentTime : 0, lat = ctx2 && ctx2.outputLatency ? ctx2.outputLatency : (ctx2 && ctx2.baseLatency ? ctx2.baseLatency : 0);
+            startPerf = now0 + (pl.startAt - ct0) * 1000 + lat * 1000;
+            notes = chart.notes.map(function (t, i) { return { t: t, i: i, big: false, state: 0 }; });
+            chart.big.forEach(function (bt) { notes.forEach(function (nn) { if (Math.abs(nn.t - bt) < 0.001) nn.big = true; }); });
+            N = notes.length;
+            raf = requestAnimationFrame(frame);
+            showShot(se, { kind: 'wide', gtr: gtr, n: 1, energy: tension, hue: song.hue, seed: 7, level: 'low' }, 'cut');
+          });
+        }).catch(function () { started = false; card.className = 'on'; });
       }
       function songT() { return (performance.now() - startPerf) / 1000 * ts; }
       function judge(t0) {
@@ -114,7 +116,7 @@ var Live = (function () {
       var raf = 0;
       function frame() {
         if (ended) return;
-        var t = songT(), hitY = H * 0.8, topY = H * 0.46, app = 1.7 - (CFG.noteSpeed || 0) * 0.2, i;
+        var t = songT(), hitY = H * 0.8, topY = H * 0.46, app = 1.7, i;
         // ミス判定
         for (i = 0; i < notes.length; i++) { var n = notes[i]; if (!n.state && t - off - n.t > win.good + 0.02) { n.state = 'miss'; stat.miss++; combo = 0; cb.textContent = ''; tension = Math.max(0, tension - 0.11); ti.style.width = (tension * 100) + '%'; popJ('MISS', 'miss'); SND.miss(); } }
         // ビートで映像切替
@@ -131,14 +133,12 @@ var Live = (function () {
         // レーン
         g.save(); var lg = g.createLinearGradient(0, topY, 0, H); lg.addColorStop(0, 'rgba(10,6,30,0)'); lg.addColorStop(0.35, 'rgba(10,6,30,.55)'); lg.addColorStop(1, 'rgba(10,6,30,.82)'); g.fillStyle = lg; g.beginPath(); g.moveTo(cx - far / 2, topY); g.lineTo(cx + far / 2, topY); g.lineTo(cx + near * 0.62, H); g.lineTo(cx - near * 0.62, H); g.closePath(); g.fill();
         g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2 * K; g.beginPath(); g.moveTo(cx - far / 2, topY); g.lineTo(cx - near * 0.62, H); g.moveTo(cx + far / 2, topY); g.lineTo(cx + near * 0.62, H); g.stroke(); g.restore();
-        // 拍の線
-        for (i = 0; i < 14; i++) { var bl = Math.ceil((t - 0.2) / spb) + i, tt = bl * spb, p = (tt - t) / app; if (p < 0 || p > 1) continue; var y = hitY - p * (hitY - topY), ww = far + (near - far) * (1 - p); g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(cx - ww / 2, y, ww, 2 * K); }
         // ノーツ
         for (i = notes.length - 1; i >= 0; i--) {
           var n2 = notes[i], p2 = (n2.t - (t - off)) / app;
           if (n2.state && n2.state !== 'miss') { if (n2.fx && t - off - n2.t < 0.4) { var fr = Math.min(1, (t - n2.hitAt - 0 ) / 0.4 + 0.0); g.save(); g.globalAlpha = 1 - fr; g.strokeStyle = n2.state === 'perfect' ? '#ffe45a' : n2.state === 'great' ? '#7affb0' : '#8ac8ff'; g.lineWidth = 5 * K; g.beginPath(); g.arc(cx, hitY, 44 * K + fr * 70 * K, 0, 7); g.stroke(); g.restore(); } continue; }
           if (p2 > 1.05 || p2 < -0.2) continue; var y2 = hitY - p2 * (hitY - topY), w2 = far + (near - far) * (1 - Math.max(0, p2)), h2 = (14 + (1 - Math.max(0, p2)) * 16) * K;
-          g.save(); if (n2.state === 'miss') g.globalAlpha = 0.28; var bg2 = g.createLinearGradient(0, y2 - h2, 0, y2 + h2); var hu = n2.big ? '#ff7ac8' : '#5ad2ff'; bg2.addColorStop(0, '#ffffff'); bg2.addColorStop(0.5, hu); bg2.addColorStop(1, '#2a3a9a'); g.fillStyle = bg2; g.shadowColor = hu; g.shadowBlur = 16 * K; var rr = h2; g.beginPath(); g.moveTo(cx - w2 * 0.5 + rr, y2 - h2 * 0.5); g.lineTo(cx + w2 * 0.5 - rr, y2 - h2 * 0.5); g.quadraticCurveTo(cx + w2 * 0.5, y2 - h2 * 0.5, cx + w2 * 0.5, y2); g.quadraticCurveTo(cx + w2 * 0.5, y2 + h2 * 0.5, cx + w2 * 0.5 - rr, y2 + h2 * 0.5); g.lineTo(cx - w2 * 0.5 + rr, y2 + h2 * 0.5); g.quadraticCurveTo(cx - w2 * 0.5, y2 + h2 * 0.5, cx - w2 * 0.5, y2); g.quadraticCurveTo(cx - w2 * 0.5, y2 - h2 * 0.5, cx - w2 * 0.5 + rr, y2 - h2 * 0.5); g.fill(); g.restore();
+          g.save(); if (n2.state === 'miss') g.globalAlpha = 0.28; var bg2 = g.createLinearGradient(0, y2 - h2, 0, y2 + h2); var hu = '#5ad2ff'; bg2.addColorStop(0, '#ffffff'); bg2.addColorStop(0.5, hu); bg2.addColorStop(1, '#2a3a9a'); g.fillStyle = bg2; g.shadowColor = hu; g.shadowBlur = 16 * K; var rr = h2; g.beginPath(); g.moveTo(cx - w2 * 0.5 + rr, y2 - h2 * 0.5); g.lineTo(cx + w2 * 0.5 - rr, y2 - h2 * 0.5); g.quadraticCurveTo(cx + w2 * 0.5, y2 - h2 * 0.5, cx + w2 * 0.5, y2); g.quadraticCurveTo(cx + w2 * 0.5, y2 + h2 * 0.5, cx + w2 * 0.5 - rr, y2 + h2 * 0.5); g.lineTo(cx - w2 * 0.5 + rr, y2 + h2 * 0.5); g.quadraticCurveTo(cx - w2 * 0.5, y2 + h2 * 0.5, cx - w2 * 0.5, y2); g.quadraticCurveTo(cx - w2 * 0.5, y2 - h2 * 0.5, cx - w2 * 0.5 + rr, y2 - h2 * 0.5); g.fill(); g.restore();
         }
         // ターゲット（ここをタップ）
         var pulse = 1 + 0.05 * Math.sin(t * Math.PI * 2 / spb), R = 46 * K * pulse;

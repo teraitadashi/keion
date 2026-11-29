@@ -14,7 +14,7 @@ var Story = (function () {
   }
   function appear(ids) { ids.forEach(function (g) { if (GIRLS.indexOf(g) >= 0) S.met[g] = 1; }); }
   /* ---------- 点数・順位 ---------- */
-  function rivalScore(key, y, boost) { var rv = RIVALS[key]; var p = rv ? rv.power : 0.7; return Math.round(46 + p * 30 + y * 3.5 + (boost || 0) + rnd(-4, 4)); }
+  function rivalScore(key, y, boost) { var rv = RIVALS[key]; var p = rv ? rv.power : 0.7; return Math.round(34 + p * 30 + y * 10 + (boost || 0) + rnd(-4, 4)); }
   function fieldOf(keys, size) {
     var f = keys.map(function (k) { return { key: k, name: RIVALS[k].name, school: RIVALS[k].school }; }), i = 0;
     var pool = shuffle(FAKE); while (f.length < size - 1) { f.push({ key: null, name: pool[i % pool.length], school: '' }); i++; }
@@ -25,7 +25,7 @@ var Story = (function () {
     var songs = o.songs; if (!songs) { var sid = await chooseSong('🎵 演奏する曲を選ぶ', o.title + '。本番で演奏する曲を選んでください。'); songs = [sid]; }
     await Events.bandSay('start');
     var r = await playLive({ title: o.title, songs: songs, bg: o.bg });
-    var f = fieldOf(o.field, o.size || 8), board = f.map(function (b) { var key = b.key, sc = key ? rivalScore(key, y, o.boost) : Math.round(46 + rnd(0, 26) + y * 3.5 + (o.boost || 0)); return { name: b.name, school: b.school, s: sc, me: false }; });
+    var f = fieldOf(o.field, o.size || 8), board = f.map(function (b) { var key = b.key, sc = key ? rivalScore(key, y, o.boost) : Math.round(36 + rnd(0, 24) + y * 9 + (o.boost || 0) * 0.5); return { name: b.name, school: b.school, s: sc, me: false }; });
     board.push({ name: bandName(), school: SCHOOL.name, s: r.score, me: true });
     board.sort(function (a, b) { return b.s - a.s || (a.me ? 1 : -1); });
     var rank = board.findIndex(function (x) { return x.me; }) + 1, pass = rank <= o.passRank;
@@ -42,24 +42,40 @@ var Story = (function () {
       ['bg:clubroom', 'n:チューニングを合わせ直して、コードチェンジの練習をした。', 'm:C、G、Am、F。…何度も、何度も。'],
       ['bg:music', 'n:音楽室の隅で、メトロノームに合わせてスケール練習をした。', 'm:リズムが、少しずつ体に入ってくる気がする。'],
       ['bg:roof', 'n:屋上で、アンプなしでギターをつま弾いた。風の音が、ほどよいリズムになる。', 'm:ここで弾くと、音が空に抜けていくみたいだ。'],
-      ['bg:clubroom', 'n:新曲のリフを練習した。何度も弾くうちに、指が勝手に動き始めた。', 'm:よし、今のは悪くない。']
+      ['bg:clubroom', 'n:新曲のリフを練習した。何度も弾くうちに、指が勝手に動き始めた。', 'm:よし、今のは悪くない。'],
+      ['bg:music', 'n:音楽室のピアノでコードを確かめながら、ギターのアレンジを考えた。', 'm:この音、ここで一拍抜いたほうが映えるな。'],
+      ['bg:clubroom', 'n:好きなバンドの曲を、耳コピした。ヘッドホンを片耳に、何度も巻き戻す。', 'm:…ここのスライド、こういう指使いか。'],
+      ['bg:roof', 'n:屋上で、夕日を見ながらアルペジオを弾いた。', 'm:音が、空に溶けていくみたいだ。'],
+      ['bg:clubroom', 'n:ピックの持ち方を変えてみた。音の粒が、少しだけ揃った気がする。', 'm:握りすぎてたのか。…力、抜こう。'],
+      ['bg:gate', 'n:早朝、誰もいない校門前でギターを背負ったまま、指のストレッチをした。', 'm:一番乗りは、気持ちがいい。']
     ],
     vocal: [
       ['bg:riverside', 'n:放課後の河川敷。川に向かって、腹から声を出した。', 'm:ア、エ、イ、ウ、エ、オ、ア、オ！ …喉、あったまってきた。'],
       ['bg:roof', 'n:屋上で、歌詞を声に出して読み込んだ。伝えたい言葉を、何度も口の中で確かめる。', 'm:歌は、言葉が先だ。…気持ちを乗せろ。'],
       ['bg:riverside', 'n:ロングトーンの練習。息が続かなくて、何度もやり直した。', 'm:はあ…はあ…。もう一回！'],
-      ['bg:music', 'n:音楽室で、ピアノの音に合わせて音程の練習をした。', 'm:半音ずれてる。…もう一回。']
+      ['bg:music', 'n:音楽室で、ピアノの音に合わせて音程の練習をした。', 'm:半音ずれてる。…もう一回。'],
+      ['bg:roof', 'n:屋上で、息を吸って、お腹から声を出した。風が声を運んでいく。', 'm:遠くまで届け。…もっと、遠くまで。'],
+      ['bg:riverside', 'n:河川敷で、好きな曲を最初から最後まで歌い切った。', 'm:息が続かない…。サビの前に、もう少し溜めよう。'],
+      ['bg:clubroom', 'n:部室で、録音した自分の声を聴き返した。', 'm:ここの音程、甘い。…恥ずかしいけど、これが今の俺だ。'],
+      ['bg:music', 'n:音楽室で、ささやくように歌って、声の強弱をつけた。', 'm:大きい声だけが、歌じゃない。']
     ],
     studio: [
       ['bg:studio', 'n:街のスタジオで、ベース・ドラムとセッション。', 'bm:banter', 'n:三人で音を合わせると、さっきまでの練習とは全然違う迫力が生まれた。'],
       ['bg:studio', 'n:スタジオで、新しいアレンジを試した。ドラムが入ると、一気に曲が動き出す。', 'bm:cheer', 'm:これだ。この感じだ。'],
       ['bg:clubroom', 'n:部室で、通し練習。曲の頭から最後まで止まらずに弾き切った。', 'bm:good', 'm:最後まで走り切れた。…確実に、バンドになってきてる。'],
-      ['bg:studio', 'n:スタジオの鏡の前で、立ち位置と動きを確認した。', 'bm:banter', 'm:ステージで見せることも、音楽のうちだ。']
+      ['bg:studio', 'n:スタジオの鏡の前で、立ち位置と動きを確認した。', 'bm:banter', 'm:ステージで見せることも、音楽のうちだ。'],
+      ['bg:studio', 'n:スタジオで、曲の頭からお尻までを三回通した。三回目は、誰も止めなかった。', 'bm:good', 'm:合ってる。…確かに、合ってる。'],
+      ['bg:clubroom', 'n:部室で、テンポを落としてじっくり合わせた。', 'bm:cheer', 'm:ゆっくりやると、ズレがよくわかる。'],
+      ['bg:studio', 'n:スタジオの休憩中、三人で次のライブの曲順を相談した。', 'bm:banter', 'm:ラストはやっぱり、あの曲だな。'],
+      ['bg:studio', 'n:音の大きさのバランスを、何度も調整した。', 'bm:start', 'm:歌がちゃんと立つ位置を、探そう。']
     ],
     run: [
       ['bg:riverside', 'n:河川敷を、ランニング。息が上がるたびに、肺が熱くなる。', 'm:ライブは体力勝負。…最後まで声を出し切るために。'],
       ['bg:roof', 'n:屋上で腹筋と背筋。ボーカルは腹筋が命だ。', 'm:ぐっ…これで、ロングトーンが安定するはず。'],
-      ['bg:gate', 'n:朝の校門前。軽くジョギングしてから、登校した。', 'm:朝の空気が、喉に気持ちいい。']
+      ['bg:gate', 'n:朝の校門前。軽くジョギングしてから、登校した。', 'm:朝の空気が、喉に気持ちいい。'],
+      ['bg:riverside', 'n:河川敷で、ダッシュを十本。最後の一本は、気持ちで走った。', 'm:もう一本！ …いや、これで終わり。限界だ。'],
+      ['bg:roof', 'n:屋上で、階段ダッシュのあと、息を整えながら空を見た。', 'm:空が高いな。…まだ、もう少しやれる。'],
+      ['bg:gate', 'n:校門から部室まで、ギターを背負ったまま走ってみた。', 'm:ステージも、これくらい動けないと。']
     ]
   };
   async function practiceScene(kind) {
@@ -70,20 +86,22 @@ var Story = (function () {
       else if (l.indexOf('bm:') === 0) await Events.bandSay(l.slice(3));
       else { await R([l]); }
     }
-    // 近くにいた子が声をかける（月に1度ぐらい）
-    if (Math.random() < 0.3) {
-      var cand = metGirls().filter(function (g) { return g !== 'shizuku' && !(g === 'kotori' && !S.flags.kotoriJoined); });
+    // 近くにいた子が声をかけてくる。好感度の高い子が来やすく、せりふも好感度で変わる（同じ言葉が続かない）
+    if (Math.random() < 0.42) {
+      var cand = metGirls().filter(function (g) { return g !== 'shizuku' && !(g === 'kotori' && !S.flags.kotoriJoined) && PRAC_CAMEO[g]; });
       if (cand.length) {
-        var g = pick(cand); var of = Talk.outfitFor(UI.bgName(), {}); S.outfit[g] = of; UI.hide();
-        var line = { hinata: ['smile', '%ME%くん、がんばってるね！ 差し入れだよ！'], nagi: ['normal', '…フレーズ、さっきより良かった。'], mahiru: ['laugh', 'おっ、やってるな！ あたしも負けてられねえ！'], koharu: ['smile', 'お疲れさま。タオル、使って。'], kotori: ['smile', '先輩、すごいです！ 私も練習します！'] }[g];
-        if (line) { await say(g, line[1], line[0]); addAff(g, 1, true); }
+        var fav = cand.slice().sort(function (a, b) { return (S.aff[b] || 0) - (S.aff[a] || 0); })[0];
+        var g = ((S.aff[fav] || 0) >= 30 && Math.random() < 0.6) ? fav : pick(cand);
+        var of = Talk.outfitFor(UI.bgName(), {}); S.outfit[g] = of; UI.hide();
+        var pool = ((S.aff[g] || 0) >= 45 ? PRAC_CAMEO[g].hi : PRAC_CAMEO[g].lo), line = pick(pool);
+        await say(g, line[1], line[0]); addAff(g, 1, true);
         delete S.outfit[g];
       }
     }
     if (kind === 'studio' || kind === 'guitar') { if (S.flags.bandFormed && Math.random() < 0.15) await Events.bandSay('cheer'); }
   }
   /* ---------- ライブ出演（対バン） ---------- */
-  function gigOpponents(y) { return [{ key: 'kaze', score: BAL.gigScore[0] + y * 3 }, { key: 'nanamachi', score: BAL.gigScore[1] + y * 3 }, { key: 'lunar', score: BAL.gigScore[2] + y * 3 }]; }
+  function gigOpponents(y) { return [{ key: 'kaze', score: BAL.gigScore[0] + y * 8 }, { key: 'nanamachi', score: BAL.gigScore[1] + y * 8 }, { key: 'lunar', score: BAL.gigScore[2] + y * 8 }]; }
   async function beforeGig(key) {
     bg('livehouse'); UI.hide(); var rv = RIVALS[key];
     await nar('街のライブハウス。今夜の対バン相手は「' + rv.name + '」（' + rv.school + '）。');
@@ -232,7 +250,7 @@ var Story = (function () {
       bg('schoolfes'); UI.hide(); await R(['n:新入生歓迎ライブ。体育館のステージで、STAR HILLSが演奏する日だ。']); await Events.bandSay('start');
       var sid = await chooseSong('🎵 新歓ライブの曲', '新入生に聴かせる曲を選んでください。');
       var r = await playLive({ title: '新歓ライブ', songs: [sid], bg: 'schoolfes' }); bg('schoolfes'); UI.hide();
-      if (r.score >= 75) { await R(['n:演奏が終わると、体育館が割れんばかりの拍手に包まれた。', 'kotori:laugh:すごいです、すごいです！ 先輩！', 'hinata:smile:新入部員、増えそうだね！']); addSp(20, '新歓ライブ大成功', true); }
+      if (r.score >= 62) { await R(['n:演奏が終わると、体育館が割れんばかりの拍手に包まれた。', 'kotori:laugh:すごいです、すごいです！ 先輩！', 'hinata:smile:新入部員、増えそうだね！']); addSp(20, '新歓ライブ大成功', true); }
       else { await R(['n:演奏は、少し荒削りだったけど、熱意は伝わったようだ。', 'kotori:smile:先輩、すごかったです！ 私、がんばります！']); addSp(8, '新歓ライブ', true); }
     }
   };
@@ -284,7 +302,7 @@ var Story = (function () {
     end: async function () {
       bg('schoolfes'); UI.hide(); await R(['n:新入生歓迎ライブ。最後の新歓。']); await Events.bandSay('start');
       var sid = await chooseSong('🎵 新歓ライブの曲', '新入生に聴かせる曲を選んでください。'); var r = await playLive({ title: '新歓ライブ（最後）', songs: [sid], bg: 'schoolfes' }); bg('schoolfes'); UI.hide();
-      await R(['n:最後の新歓ライブは、思い出に残る熱いステージになった。']); addSp(r.score >= 75 ? 20 : 8, '新歓ライブ', true);
+      await R(['n:最後の新歓ライブは、思い出に残る熱いステージになった。']); addSp(r.score >= 66 ? 20 : 8, '新歓ライブ', true);
     }
   };
   M[25] = { start: async function () { bg('clubroom'); UI.hide(); await R(['n:5月。三年生としての最初の夏が、近づいてくる。', 'koharu:normal:私、思うんだ。…このバンドで、最後までやり抜けたらいいなって。']); }, end: async function () { await everyday(); } };
@@ -334,7 +352,7 @@ var Story = (function () {
     var y = yearOf(); bg('hall'); UI.hide();
     if (S.flags['kcNat' + y]) {
       await R(['n:8月。全国高等学校軽音楽コンテスト 全国大会。…全国のバンドが、ここに集まっている。', 'm:ここが、全国の舞台か。']);
-      var r = await contest({ title: '全国高等学校軽音楽コンテスト 全国大会', bg: 'hall', field: ['phoenix', 'grand', 'zenith', 'oni', 'lunar', 'sunset', 'nanamachi', 'kamiya', 'tokiwa', 'kaze', 'milky'].slice(0, 10), size: 12, passRank: 3, passText: '入賞', boost: y * 2 });
+      var r = await contest({ title: '全国高等学校軽音楽コンテスト 全国大会', bg: 'hall', field: ['phoenix', 'grand', 'zenith', 'oni', 'lunar', 'sunset', 'nanamachi', 'kamiya', 'tokiwa', 'kaze', 'milky'].slice(0, 10), size: 12, passRank: 3, passText: '入賞', boost: 1 + y * 3 });
       var label = r.rank === 1 ? '最優秀賞' : r.rank <= 3 ? '優秀賞' : r.rank <= 6 ? '入賞' : '出場';
       S.res.kc[y] = label + '（' + r.rank + '位）';
       if (r.rank === 1) { S.flags['kcWin' + y] = 1; await R(['anno:normal:最優秀賞…星ヶ丘高校、STAR HILLS！', 'koharu:surprise:やったあ！ 全国一位だよ！', 'm:……やった。やったぞ！']); SND.fanfare(); }
@@ -353,18 +371,18 @@ var Story = (function () {
     await Events.bandSay('start');
     var r = await playLive({ title: '文化祭ライブ', songs: [await chooseSong('🎵 文化祭ライブの曲', '全校生徒の前で演奏する曲を選んでください。')], bg: 'schoolfes' }); bg('schoolfes'); UI.hide();
     S.fans += Math.round(r.score / 8);
-    if (r.score >= 80) { await R(['n:曲が終わると、体育館が割れんばかりの大歓声。アンコールの声が止まらない。', 'koharu:laugh:すごい…！ 本当に、すごいよ！']); addSp(30, '文化祭ライブ大成功', true); }
-    else if (r.score >= 60) { await R(['n:演奏は盛り上がり、客席から大きな拍手が起きた。']); addSp(18, '文化祭ライブ', true); }
+    if (r.score >= 74) { await R(['n:曲が終わると、体育館が割れんばかりの大歓声。アンコールの声が止まらない。', 'koharu:laugh:すごい…！ 本当に、すごいよ！']); addSp(30, '文化祭ライブ大成功', true); }
+    else if (r.score >= 54) { await R(['n:演奏は盛り上がり、客席から大きな拍手が起きた。']); addSp(18, '文化祭ライブ', true); }
     else { await R(['n:粗さは残ったが、全力は伝わったようだ。']); addSp(8, '文化祭ライブ', true); }
-    await Events.bandSay(r.score >= 70 ? 'good' : 'cheer'); await Events.heartCheck();
+    await Events.bandSay(r.score >= 64 ? 'good' : 'cheer'); await Events.heartCheck();
   }
   async function saInternal(y) { // y: 1=高2, 2=高3
-    bg('clubroom'); UI.hide(); var milkyBoost = y === 1 ? 5 : 7;
+    bg('clubroom'); UI.hide(); var milkyBoost = y === 1 ? 5 : 8;
     await R(['n:スニーカーエイジの校内選考。審査員は、篠原先生と卒業生の南条先輩。', 'hinata:normal:…お互い、全力で。']);
     var attempt = 0, win = false, res = null;
     while (attempt < (y === 2 ? 2 : 1)) {
       attempt++;
-      var rv = rivalScore('milky', y + 1, milkyBoost);
+      var rv = rivalScore('milky', y, milkyBoost);
       var sid = await chooseSong('🎵 校内選考の曲', '代表バンドを決める一発勝負。演奏する曲を選んでください。');
       var r = await playLive({ title: '校内選考（スニーカーエイジ）', songs: [sid], bg: 'clubroom' }); bg('clubroom'); UI.hide();
       win = r.score >= rv; res = { mine: r.score, rival: rv };
@@ -382,9 +400,9 @@ var Story = (function () {
     bg('hall'); UI.hide(); await R(['n:スニーカーエイジ 動画予選。部室で一発撮りの演奏動画を提出する。', 'koharu:normal:…カメラ、回すよ。いつでもいいよ。']);
     var sid = await chooseSong('🎵 動画予選の曲', '予選用に撮影する曲を選んでください。');
     var r = await playLive({ title: 'スニーカーエイジ 動画予選', songs: [sid], bg: 'clubroom' }); bg('clubroom'); UI.hide();
-    var pass = r.score >= 68; S.flags.saVid = pass ? 1 : 0;
+    var vidNeed = 56 + yearOf() * 3, pass = r.score >= vidNeed; S.flags.saVid = pass ? 1 : 0;
     await R(['n:数日後。結果発表の日。', pass ? 'koharu:laugh:通過！ 地区グランプリ大会に進出だよ！' : 'koharu:sad:…落ちちゃった…。']);
-    if (!pass) { await R(['m:…悔しい。でも、まだ終わりじゃない。', 'shino:normal:再提出の期限は、あと3日だ。…もう一度、撮り直せ。']); var r2 = await playLive({ title: '動画予選（再提出）', songs: [sid], bg: 'clubroom' }); bg('clubroom'); UI.hide(); S.flags.saVid = r2.score >= 62 ? 1 : 0; await R([S.flags.saVid ? 'koharu:laugh:今度は通過だよ！ ギリギリセーフ！' : 'koharu:sad:…また、だめだったみたい…。']); }
+    if (!pass) { await R(['m:…悔しい。でも、まだ終わりじゃない。', 'shino:normal:再提出の期限は、あと3日だ。…もう一度、撮り直せ。']); var r2 = await playLive({ title: '動画予選（再提出）', songs: [sid], bg: 'clubroom' }); bg('clubroom'); UI.hide(); S.flags.saVid = r2.score >= vidNeed - 5 ? 1 : 0; await R([S.flags.saVid ? 'koharu:laugh:今度は通過だよ！ ギリギリセーフ！' : 'koharu:sad:…また、だめだったみたい…。']); }
     S.res.sagp = S.flags.saVid ? '地区へ' : '動画予選敗退';
   }
   async function saRegional(y) {
@@ -393,7 +411,7 @@ var Story = (function () {
     if (y === 2 && !(rep && S.flags.saVid)) { await everyday(); return; }
     bg('hall'); UI.hide(); await R(['n:スニーカーエイジ 地区グランプリ大会。全国大会への切符は、たった2枠。', 'koharu:normal:…ここを超えれば、頂点が見える。']);
     var sid = await chooseSong('🎵 地区大会の曲', '運命の地区大会。演奏する曲を選んでください。');
-    var r = await contest({ title: 'スニーカーエイジ 地区グランプリ大会', bg: 'hall', songs: [sid], field: y === 1 ? ['phoenix', 'lunar', 'sunset', 'kamiya', 'nanamachi'] : ['phoenix', 'lunar', 'sunset', 'kamiya', 'nanamachi', 'oni'], size: 10, passRank: 2, passText: '全国大会へ', boost: y === 1 ? 3 : 6 });
+    var r = await contest({ title: 'スニーカーエイジ 地区グランプリ大会', bg: 'hall', songs: [sid], field: y === 1 ? ['phoenix', 'lunar', 'sunset', 'kamiya', 'nanamachi'] : ['phoenix', 'lunar', 'sunset', 'kamiya', 'nanamachi', 'oni'], size: 10, passRank: 2, passText: '全国大会へ', boost: y === 1 ? 5 : 8 });
     S.res.sagp = r.rank + '位' + (r.pass ? '（全国へ）' : '');
     S.flags['saNat' + y] = r.pass ? 1 : 0;
     if (r.pass) { await Events.bandSay('good'); await R(['koharu:laugh:全国大会…！ 私たち、全国に行けるよ！', 'm:…ああ。ここからが、本番だ。']); }
@@ -438,6 +456,22 @@ var Story = (function () {
     list = list.filter(function (x) { return x.m >= m; }).sort(function (a, b) { return a.m - b.m; }); return list[0] || null;
   }
   /* ---------- 卒業式・告白・エンディング ---------- */
+  /* 告白が成功したあとのキスのシーン（ほっぺにそっと。かわいらしく健全な表現） */
+  var KISS_L = {
+    hinata: ['hinata:shy:…ね、目、つぶって？', 'hinata:shy:……えへへ。しちゃった。…心臓、うるさいね。', 'hinata:smile:大好きだよ、%ME%くん。これからも、ずっと一緒に鳴らそうね。'],
+    nagi: ['nagi:shy:…動かないで。…一回しか、言わない。', 'nagi:shy:……。…今のは、忘れなくていい。', 'nagi:smile:…ずっと隣で、あなたの音を聴いてる。…約束。'],
+    mahiru: ['mahiru:shy:…な、なあ。目、閉じろよ。…いくぞ。', 'mahiru:shy:……っ！ う、うわ、顔あっつ！ 心臓、ドラムより速い！', 'mahiru:laugh:へへっ！ 最高の彼氏だ！ これからも全力で叩くからな！'],
+    koharu: ['koharu:shy:…ずっと、こうしたかったの。…目、閉じて？', 'koharu:shy:……ふふ。幼なじみのままじゃ、できなかったことだね。', 'koharu:smile:これからは、一番近くで、%ME%くんの特別でいさせてね。'],
+    shizuku: ['shizuku:shy:…ちょ、ちょっと！ 見ないでよ…目、閉じて！', 'shizuku:shy:……っ！ ば、ばか！ 突然すぎるのよ…！', 'shizuku:smile:…ライバルは、おしまい。…これからは、あんたの隣で、歌わせて。'],
+    kotori: ['kotori:shy:せ、先輩…！ 目、つぶってください…っ！', 'kotori:shy:……！ ふわあ…。ど、どうしましょう、顔から火が出そうです…！', 'kotori:smile:先輩、大好きです！ これからも、ずっとずっと、先輩の隣でギターを弾きます！']
+  };
+  async function kissScene(g) {
+    var L = KISS_L[g]; if (!L) return;
+    await R(['n:桜の花びらが舞うなか、' + CH[g].name + 'との距離が、ゆっくりと近づいていく。', L[0]]);
+    UI.cg('kiss_' + g); var cgEl = $('#cg'); if (cgEl) cgEl.classList.add('kiss');
+    SND.heart(); await UI.kiss(g); await R([L[1], 'n:そっと頬に触れた唇は、桜の花びらみたいにやわらかかった。', L[2]]);
+    UI.kissOff(); UI.cgOff();
+  }
   async function ending() {
     bg('sakura'); UI.hide(); S.outfit = {};
     await R(['n:3月。卒業式の日。満開の桜の下、卒業証書を手に、校舎を見上げた。', 'm:3年間、ここで、音を鳴らし続けた。', 'n:…そして、最後に、どうしても伝えたい想いがある。']);
@@ -448,9 +482,9 @@ var Story = (function () {
       var opts = cand.map(function (g) { return { t: CH[g].full + 'に想いを伝える', s: LV_NAME[affLv(g)], v: g }; }); opts.push({ t: '想いは、胸にしまう', s: '友達のまま卒業する', v: 'none' });
       var g = await choose(opts);
       if (g !== 'none') {
-        S.outfit[g] = 'uniform'; var a = S.aff[g] || 0, ok = a >= 70 || (a >= 55 && Math.random() < 0.6 + (a - 55) / 40);
+        S.outfit[g] = 'uniform'; var a = S.aff[g] || 0, ok = a >= 75 || (a >= 55 && Math.random() < 0.3 + (a - 55) * 0.035);
         await R(['n:校舎裏の桜の木の下に、' + CH[g].name + 'を呼び出した。', g + ':shy:…どうしたの？ こんなところに呼び出して。', 'm:…ずっと、言いたかったことがあるんだ。', 'm:' + CH[g].name + '。…俺は、' + CH[g].name + 'のことが、好きだ。']);
-        if (ok) { S.gf = g; heard = g; UI.cg('confess_' + g); await R([g + ':shy:…', g + ':smile:…私も。ずっと、ずっと、好きだった。', 'n:桜の花びらが、ふたりの周りに舞い落ちた。']); await wait(window.__auto ? 0 : 600); UI.cgOff(); SND.heart(); }
+        if (ok) { S.gf = g; heard = g; UI.cg('confess_' + g); await R([g + ':shy:…', g + ':smile:…私も。ずっと、ずっと、好きだった。', 'n:桜の花びらが、ふたりの周りに舞い落ちた。']); await wait(window.__auto ? 0 : 600); UI.cgOff(); SND.heart(); await kissScene(g); }
         else { S.confessFail[g] = 1; await R([g + ':sad:…ごめんなさい。…気持ちは、すごくうれしい。でも、…まだ、答えられない。', 'm:…そうか。伝えられただけで、よかった。', 'n:桜の花びらが、静かに、ふたりの足元に降り積もった。']); }
         delete S.outfit[g];
       } else await R(['m:…伝えなくても、いい。…この3年間は、ずっと、宝物だ。']);

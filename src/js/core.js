@@ -26,8 +26,8 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function
 var SND = (function () {
   var ctx = null, on = true, bgmT = null, bgmGain = null, bgmKind = null, out = null;
   var VOL = 3.2; // スマホのスピーカーでも聞こえるよう、合成音の音量を大きめにする
-  function ac() {
-    if (!on) return null;
+  function ac(force) {
+    if (!on && !force) return null;
     try {
       if (!ctx || ctx.state === 'closed' || ctx.state === 'interrupted') {
         var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); bgmGain = null;
@@ -66,11 +66,24 @@ var SND = (function () {
     }, spd * 1000);
   }
   return {
-    ctx: function () { return ac(); },
-    dest: function () { ac(); return out; },
+    ctx: function (force) { return ac(force); },
+    dest: function (force) { ac(force); return out; },
+    /* 曲の再生前：AudioContextが running になるまで待つ（最長1.5秒）。止まったままなら作り直す。効果音オフでも曲は鳴らす */
+    ready: function () {
+      return new Promise(function (res) {
+        var c = ac(true); if (!c) { res(null); return; } var t0 = Date.now(), tries = 0;
+        (function chk() {
+          if (!c) { res(null); return; }
+          if (c.state === 'running') { res(c); return; }
+          if (Date.now() - t0 > 1500) { if (tries++ === 0) { try { c.close(); } catch (e) {} ctx = null; c = ac(true); t0 = Date.now(); setTimeout(chk, 30); return; } res(c); return; }
+          try { var pr = c.resume(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+          setTimeout(chk, 30);
+        })();
+      });
+    },
     isOn: function () { return on; },
     tone: tone, noise: noise,
-    unlock: function () { var c = ac(); if (c && out) { try { var b = c.createBuffer(1, 1, 22050), sr = c.createBufferSource(); sr.buffer = b; sr.connect(out); sr.start(0); } catch (e) {} } },
+    unlock: function () { var c = ac(true); if (c && out) { try { var b = c.createBuffer(1, 1, 22050), sr = c.createBufferSource(); sr.buffer = b; sr.connect(out); sr.start(0); } catch (e) {} } },
     setOn: function (v) { on = v; if (!v) { clearInterval(bgmT); bgmT = null; bgmKind = null; } },
     bgm: bgm,
     stopBgm: function () { clearInterval(bgmT); bgmT = null; bgmKind = null; },
@@ -92,6 +105,7 @@ var SND = (function () {
   };
 })();
 
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
 // 画面のどこをさわっても、音声を使える状態に戻す（iPhoneは最初のタッチまで音が出ない／広告や通話のあとも止まる）
 ['touchstart', 'touchend', 'mousedown', 'click'].forEach(function (ev) { document.addEventListener(ev, function () { SND.unlock(); }, { passive: true, capture: true }); });
 
@@ -99,6 +113,7 @@ var SND = (function () {
 var CFG_KEY = 'kst_cfg_v1';
 var CFG = { sound: true, bgm: true, speed: 2, guitar: 'strat', offset: 0, haptic: true };
 try { var _c = JSON.parse(Platform.get(CFG_KEY) || 'null'); if (_c) CFG = Object.assign(CFG, _c); } catch (e) {}
+CFG.offset = 0; CFG.noteSpeed = 0; // タイミング調整・バーの速さの設定は廃止（固定）
 function saveCfg() { Platform.set(CFG_KEY, JSON.stringify(CFG)); }
 
 /* ===== アプリ内課金：広告削除＋特典（買い切り）／スキルポイント（消耗型） =====
@@ -106,12 +121,12 @@ function saveCfg() { Platform.set(CFG_KEY, JSON.stringify(CFG)); }
 var IAP_PREFIX = 'jp.teraitadashi.keionstory.';
 var IAP_FULL = IAP_PREFIX + 'fullgame', IAP_FULL_YEN = 100, FULL_BONUS_SP = 300;
 var IAP_SP = IAP_PREFIX + 'sp500', IAP_SP_YEN = 100, IAP_SP_AMOUNT = 500;
-/* ギター（買い切り・各100円）。購入は端末のApp Store購入履歴で管理し、ストーリーをやり直しても所有は消えない */
+/* ギター（買い切り・各100円。またはSPで購入＝そのストーリーの間だけ使える）。円での購入は端末のApp Store購入履歴で管理し、ストーリーをやり直しても所有は消えない。SPで買った分はセーブデータ(S.gtrSp)に入り、新しいストーリーには持ち越せない */
 var GUITARS = {
   strat: { name: 'ストラトキャスター', short: 'ストラト', yen: 0, pid: null, desc: 'ダブルカッタウェイの定番モデル。明るく抜けるクリアな音。（最初から使えます）', color: '#e8a33a' },
-  tele: { name: 'テレキャスター', short: 'テレキャス', yen: 100, pid: IAP_PREFIX + 'gtr_tele', desc: 'シンプルなシングルカッタウェイ。歯切れのいいカッティングが得意。', color: '#e9d08a' },
-  lespaul: { name: 'レスポール', short: 'レスポール', yen: 100, pid: IAP_PREFIX + 'gtr_lespaul', desc: '重厚で太いサウンドの王道ハードロックモデル。', color: '#a8261c' },
-  mockingbird: { name: 'モッキンバード', short: 'モッキンバード', yen: 100, pid: IAP_PREFIX + 'gtr_mockingbird', desc: '鋭く尖った個性派ボディ。ステージで一番目立つ一本。', color: '#f2f2f2' }
+  tele: { name: 'テレキャスター', short: 'テレキャス', yen: 100, sp: 150, pid: IAP_PREFIX + 'gtr_tele', desc: 'シンプルなシングルカッタウェイ。歯切れのいいカッティングが得意。', color: '#e9d08a' },
+  lespaul: { name: 'レスポール', short: 'レスポール', yen: 100, sp: 220, pid: IAP_PREFIX + 'gtr_lespaul', desc: '重厚で太いサウンドの王道ハードロックモデル。', color: '#a8261c' },
+  mockingbird: { name: 'モッキンバード', short: 'モッキンバード', yen: 100, sp: 300, pid: IAP_PREFIX + 'gtr_mockingbird', desc: '鋭く尖った個性派ボディ。ステージで一番目立つ一本。', color: '#f2f2f2' }
 };
 var GUITAR_IDS = ['strat', 'tele', 'lespaul', 'mockingbird'];
 var Store = (function () {
@@ -127,7 +142,8 @@ var Store = (function () {
   }
   return {
     hasFull: function () { return !!st.full; },
-    hasGuitar: function (k) { return k === 'strat' || !!st.gtr[k]; },
+    hasGuitar: function (k) { return k === 'strat' || !!st.gtr[k] || !!(typeof S !== 'undefined' && S && S.gtrSp && S.gtrSp[k]); },
+    hasGuitarPerm: function (k) { return k === 'strat' || !!st.gtr[k]; },
     guitarCount: function () { return GUITAR_IDS.filter(function (k) { return k !== 'strat' && st.gtr[k]; }).length; },
     price: function (pid, yen) { return prices[pid] || ('¥' + yen); },
     spBought: function () { return st.spBought; },

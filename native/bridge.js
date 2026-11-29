@@ -9,9 +9,9 @@ var adsReady = null;
 function adsInit() {
   if (adsReady) return adsReady;
   adsReady = (async function () {
-    try { await AdMob.initialize({}); } catch (e) {}
-    // 広告の最適化のための追跡許可（拒否しても広告は表示される）
+    // アプリを開いてすぐ「トラッキング許可（ATT）」を聞く。広告の準備(AdMob初期化)より先に行う（拒否しても広告は表示される）
     try { var st = await AdMob.trackingAuthorizationStatus(); if (st && st.status === 'notDetermined') await AdMob.requestTrackingAuthorization(); } catch (e) {}
+    try { await AdMob.initialize({}); } catch (e) {}
   })();
   return adsReady;
 }

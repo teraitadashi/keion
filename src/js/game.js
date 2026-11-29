@@ -9,9 +9,11 @@ var BAL = {
   practice: [17, 20, 22], practiceRand: 6,
   gigWin: [40, 60, 90], gigLose: 15, // ライブハウスの対バン：相手（格下・互角・格上）に勝ったときのSP
   officialWin: 28,
-  baseRating: [1.6, 3.0, 4.6], monthGrow: 0.07, spPerRating: 850, spRatingCap: 9,
-  gigScore: [60, 72, 83], // 対バン相手の得点の目安
-  talkGain: 2, giftGain: { love: 6, like: 4, normal: 2, dislike: 0 }
+  baseRating: [1.6, 3.0, 4.6], monthGrow: 0.07, spPerRating: 250, spRatingCap: 3, // SP250で、バンド力の基準(レーティング)が+1
+  gigScore: [50, 62, 72], // 対バン相手の得点の目安（学年ごとに +8）
+  accW: 62, powW: 38, // 得点 ＝ 演奏の正確さ(0〜1)×62 ＋ バンド力による加点(最大38)。演奏がパーフェクトでも、バンド力(SP)が低いと満点にならない
+  talkGain: 2,
+  giftGain: { 0: { love: 3, like: 2, normal: 1, dislike: 0 }, 1: { love: 5, like: 4, normal: 2, dislike: 0 }, 2: { love: 8, like: 6, normal: 4, dislike: 1 } } // プレゼントの値段の段階ごと
 };
 var SLOT_NAME = ['上旬', '中旬', '下旬'];
 function monthInfo(m) {
@@ -28,18 +30,32 @@ function homeRating(sp) {
 }
 function bandPower(sp) { return Math.round(homeRating(sp) * 20); }
 function liveAssist() { return clamp((bandPower() - 30) / 120, 0, 1); }
-function liveBonus() { return Math.min(12, bandPower() / 12); }
+/* ライブの得点（0〜100）。正確さだけでなく、バンド力（学年の地力＋SP）が加わる。途中でやめたときは加点なし */
+function powerPart() { return BAL.powW * clamp((bandPower() - 24) / 140, 0, 1); }
+function liveScore(acc, aborted) { return Math.min(100, Math.round(acc * BAL.accW + (aborted ? 0 : powerPart()))); }
 
 function addSp(n, why, quiet) {
   n = Math.round(n); if (!n) return;
   S.sp = Math.max(0, S.sp + n); if (n > 0) S.spEarned += n; else S.spSpent -= n;
   UI.status(); if (!quiet) { UI.toast((n > 0 ? 'SP +' + n : 'SP ' + n) + (why ? '　' + why : '') + '\nバンド力 ' + bandPower(), n > 0 ? 'gold' : ''); if (n > 0) { SND.sp(); Platform.haptic('light'); } }
 }
-var AFF_MONTH_CAP = 2;
-function addAff(g, n, quiet, force) {
+/* 好感度：1ヶ月に上がる量には上限がある（話す 1.2／デート・プレゼント 1.6／高価なデート・プレゼントでさらに 1.8）。
+   好感度が高いほど上がりにくい（45以上×0.75、70以上×0.55）。kind：'talk'（既定）／'spend'（デート・プレゼント・季節イベント）／'lux'（高価なもの：spend＋lux の枠を使う）／'event'（恋愛イベント。枠なし） */
+var AFF_CAP = { t: 1.2, s: 1.6, l: 1.8 };
+function addAff(g, n, quiet, kind) {
   if (!n) return; var before = affLv(g);
-  if (n > 0) { var cur = S.aff[g] || 0; n = Math.max(1, Math.round(n * (cur >= 80 ? 0.4 : cur >= 60 ? 0.6 : cur >= 40 ? 0.8 : 1))); }
-  if (n > 0 && !force) { S.mAff = S.mAff || {}; var used = S.mAff[g] || 0; var room = Math.max(0, AFF_MONTH_CAP - used); if (room <= 0) { if (!quiet) UI.toast(CH[g].name + 'との距離は、今月はこれ以上縮まらなさそう…（来月また）'); return; } if (n > room) n = room; S.mAff[g] = used + n; }
+  if (n > 0) {
+    var cur = S.aff[g] || 0, mult = cur >= 70 ? 0.55 : cur >= 45 ? 0.75 : 1, g2 = n * mult;
+    var pools = kind === 'lux' ? ['s', 'l'] : (kind === 'spend' || kind === true) ? ['s'] : kind === 'event' ? [] : ['t'];
+    if (pools.length) {
+      S.mAff = S.mAff || {}; var take = 0, want = g2;
+      pools.forEach(function (pl) { var key = g + '_' + pl, used = S.mAff[key] || 0, room = Math.max(0, AFF_CAP[pl] * mult - used), t = Math.min(room, want - take); if (t > 0) { S.mAff[key] = used + t; take += t; } });
+      if (take <= 0.01) { if (!quiet) UI.toast(CH[g].name + 'との距離は、今月はこれ以上縮まらなさそう…（来月また）'); return; }
+      g2 = take;
+    }
+    n = Math.floor(g2) + (Math.random() < g2 - Math.floor(g2) ? 1 : 0); // 小数の分は確率で+1
+    if (n <= 0) { if (!quiet) UI.toast(CH[g].name + 'との距離が、ほんの少し縮まった気がする'); return; }
+  }
   S.aff[g] = clamp((S.aff[g] || 0) + n, 0, 100);
   var after = affLv(g);
   if (!quiet) { UI.toast(CH[g].name + ' 好感度 ' + (n > 0 ? '+' : '') + n + (after > before ? '\n♥ 「' + LV_NAME[after] + '」になった！' : '')); if (n > 0) { SND.heart(); Platform.haptic('light'); } }
@@ -48,7 +64,7 @@ function addAff(g, n, quiet, force) {
 /* ---- 状態・セーブ ---- */
 function newState(fam, first) {
   return { v: 1, fam: fam, first: first, m: 0, slot: 0, evDone: false, endDone: false, sp: BAL.startSp, aff: {}, met: {}, flags: {}, outfit: {}, bass: null, drum: null,
-    res: { kcq: [null, null, null], kc: [null, null, null], saIn: null, sagp: null, sa: null }, gf: null, seen: {}, mTalk: {}, mDate: {}, mAff: {}, gigMonth: -1, adMonth: -1, study: 0, gifts: {}, dates: {}, evStage: {}, confessFail: {},
+    res: { kcq: [null, null, null], kc: [null, null, null], saIn: null, sagp: null, sa: null }, gf: null, seen: {}, mTalk: {}, mDate: {}, mAff: {}, gigMonth: -1, adMonth: -1, study: 0, gifts: {}, dates: {}, evStage: {}, confessFail: {}, gtrSp: {},
     spEarned: 0, spSpent: 0, gigs: 0, gigW: 0, buys: 0, practiceN: 0, best: {}, hist: [], fans: 0 };
 }
 function save(silent) { if (!S) return; var ok = Platform.set(SAVE_KEY, JSON.stringify(S)); if (!silent && !ok) UI.toast('セーブできませんでした'); }
@@ -92,6 +108,7 @@ async function actionMenu() {
   ];
   if (studyMonth) { var lastTestDone = S.m >= 34; btns.push({ id: 'study', html: '<span class="ic">📖</span><span class="t">テスト勉強<small>' + (lastTestDone ? '最後のテストは終わった' : '赤点だと補習で練習できない') + '</small></span>', dis: lastTestDone, why: '最後のテストは終わりました' }); }
   var done; var outer = new Promise(function (resolve) { done = resolve; });
+  btns.push({ id: 'gshop', html: '<span class="ic">🎸</span><span class="t">ギターショップ<small>SPでも円でも買える（SPで買った分はこのストーリーだけ）</small></span>', keep: function () { UI.closeSheet(); guitarMenu().then(function () { return actionMenu(); }).then(done); } });
   btns.push({ id: 'shop', html: '<span class="ic">💎</span><span class="t">SPを補充<small>' + Store.price(IAP_SP, IAP_SP_YEN) + 'で +' + IAP_SP_AMOUNT + ' SP</small></span>', cls: 'gold', keep: function () { UI.closeSheet(); spShop().then(function () { return actionMenu(); }).then(done); } });
   btns.push({ id: 'menu', html: '<span class="ic">☰</span><span class="t">メニュー<small>ステータス・ギター・設定</small></span>', keep: function () { UI.closeSheet(); sysMenu().then(function () { return actionMenu(); }).then(done); } });
   (function (resolve) {
@@ -142,7 +159,7 @@ async function playLive(o) {
   var gt = Store.hasGuitar(CFG.guitar) ? CFG.guitar : 'strat';
   UI.hide(); UI.hideMsg(); bg(o.bg || 'black');
   var r = await Live.run({ title: o.title, songs: o.songs, gtr: gt, bass: S.bass, drum: S.drum, girl: o.girl === undefined ? favGirl() : o.girl, assist: liveAssist() });
-  r.score = Math.min(100, Math.round(r.acc * 100 + (r.aborted ? 0 : liveBonus())));
+  r.score = liveScore(r.acc, r.aborted);
   o.songs.forEach(function (id, i) { var sr = r.songs[i]; if (sr && (S.best[id] == null || sr.acc > S.best[id])) S.best[id] = sr.acc; });
   S.hist.push({ m: S.m, t: o.title, s: r.score }); if (S.hist.length > 80) S.hist.shift();
   Platform.haptic('heavy'); save(true); return r;
@@ -193,7 +210,7 @@ var Act = {
     if (S.mDate[g]) { UI.toast('今月はもう' + CH[g].name + 'とデートした'); return 'back'; }
     var places = DatePlaces.filter(function (p) { return (!p.mon || p.mon.indexOf(monOf()) >= 0) && (!p.minY || yearOf() >= p.minY); });
     var html = '<h2>💕 ' + CH[g].name + 'とどこへ行く？</h2><div class="sub">いまのSP <b>' + S.sp + '</b>。使ったSPは戻りません。</div><div class="gl" id="dg"></div>';
-    var btns = places.map(function (p) { var can = S.sp >= p.cost; return { id: p.id, into: '#dg', dis: !can, why: 'SPが足りません（SP補充で増やせます）', html: '<span class="ic">' + p.ic + '</span><span class="t">' + p.name + '<small>' + (p.cost ? 'SP -' + p.cost : 'SP -0') + '　' + p.note + '</small></span>' }; });
+    var btns = places.map(function (p) { var can = S.sp >= p.cost; return { id: p.id, into: '#dg', dis: !can, cls: p.lux ? 'gold' : '', why: 'SPが足りません（SP補充で増やせます）', html: '<span class="ic">' + p.ic + '</span><span class="t">' + p.name + '<small>' + (p.cost ? 'SP -' + p.cost : 'SP -0') + '　' + p.note + '</small></span>' }; });
     btns.push({ id: 'back', t: 'やめる', cls: 'c' });
     var pid = await UI.sheet(html, btns); if (pid === 'back') return 'back';
     var pl = DatePlaces.filter(function (p) { return p.id === pid; })[0];
@@ -202,7 +219,7 @@ var Act = {
   },
   gift: async function () {
     var html = '<h2>🎁 プレゼントを買う</h2><div class="sub">いまのSP <b>' + S.sp + '</b>。SPを使うとバンド力が下がります。相手の好みに合うほど喜ばれます。</div><div class="gl" id="gfg"></div>';
-    var btns = ITEMS.map(function (it) { var can = S.sp >= it.cost; return { id: it.id, into: '#gfg', dis: !can, why: 'SPが足りません（SP補充で増やせます）', html: '<span class="ic">' + it.ic + '</span><span class="t">' + it.name + '<small>SP -' + it.cost + '</small></span>' }; });
+    var btns = ITEMS.map(function (it) { var can = S.sp >= it.cost; return { id: it.id, into: '#gfg', dis: !can, cls: it.lux ? 'gold' : '', why: 'SPが足りません（SP補充で増やせます）', html: '<span class="ic">' + it.ic + '</span><span class="t">' + it.name + (it.lux ? ' ✨' : '') + '<small>SP -' + it.cost + (it.lux ? '　高価：好感度が大きく上がる' : '') + '</small></span>' }; });
     btns.push({ id: 'back', t: 'やめる', cls: 'c' });
     var iid = await UI.sheet(html, btns); if (iid === 'back') return 'back';
     var g = await chooseGirl('🎁 誰に渡す？', null, ITEM[iid].name + 'を渡す相手を選んでください。');
@@ -295,25 +312,55 @@ async function showSongs() {
   var rows = SONGS.map(function (s) { var un = songUnlocked(s, S.m), b = S.best[s.id]; return '<div class="gcard"><span class="av" style="background:#2a1a5a;display:flex;align-items:center;justify-content:center;font-size:22px">' + (un ? '🎵' : '🔒') + '</span><span class="t"><b>' + (un ? esc(s.t) : '？？？') + '</b><small>' + (un ? '★'.repeat(s.diff) + '☆'.repeat(5 - s.diff) + (b != null ? '　自己ベスト ' + Math.round(b * 100) + '%' : '　未プレイ') : 'まだ演奏できない') + '</small></span></div>'; }).join('');
   await UI.sheet('<h2>🎵 曲リスト</h2><div class="gl">' + rows + '</div>', [{ id: 'ok', t: 'とじる', cls: 'c' }]);
 }
-/* ---- ギター（デフォルト：ストラトキャスター。購入したギターは新しく始めても使える） ---- */
+/* ---- ギター（デフォルト：ストラトキャスター）。円で買うと「ずっと」使える（新しく始めても残る）。SPで買うと、このストーリーの間だけ使える ---- */
+function guitarSvg(k) { // ギターだけの小さなイラスト（縦向き）
+  var C = { strat: ['#e8a33a', '#f6efe0', '#c8782a'], tele: ['#e9d08a', '#1a1a1a', '#b89a4a'], lespaul: ['#a8261c', '#e8c860', '#5a1010'], mockingbird: ['#f2f2f2', '#1a1a1a', '#9a9aa8'] }[k] || ['#999', '#fff', '#666'];
+  var body = { strat: 'M30 56 C20 54 12 58 11 66 C10 72 15 74 14 79 C8 85 7 99 15 107 C22 114 38 114 45 107 C53 99 52 85 46 79 C45 74 50 72 49 66 C48 58 40 54 30 56Z',
+    tele: 'M22 58 L38 58 C46 60 51 67 50 76 C54 81 53 92 50 101 C47 111 40 115 30 115 C20 115 13 111 10 101 C7 92 6 81 10 76 C9 67 14 60 22 58Z',
+    lespaul: 'M23 60 C15 60 10 67 10 76 C10 83 15 85 13 91 C10 102 18 115 30 115 C42 115 50 102 47 91 C45 85 50 83 50 76 C50 67 45 60 37 60Z',
+    mockingbird: 'M30 54 L39 62 L55 80 L44 90 L51 114 L30 106 L9 114 L16 90 L5 80 L21 62Z' }[k];
+  var neckTop = k === 'mockingbird' ? 54 : 56;
+  return '<svg viewBox="0 0 60 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<rect x="26.5" y="14" width="7" height="' + (neckTop - 8) + '" rx="1" fill="#6b4a2a"/><rect x="25" y="2" width="10" height="15" rx="3" fill="#2a1a10"/>' +
+    '<g fill="#d8d8e0"><circle cx="22.5" cy="6" r="1.5"/><circle cx="22.5" cy="11" r="1.5"/><circle cx="37.5" cy="6" r="1.5"/><circle cx="37.5" cy="11" r="1.5"/></g>' +
+    '<g stroke="#e0e0e8" stroke-width=".5"><path d="M28 14V' + (neckTop + 4) + 'M30 14V' + (neckTop + 4) + 'M32 14V' + (neckTop + 4) + '"/></g>' +
+    '<path d="' + body + '" fill="' + C[0] + '" stroke="' + C[2] + '" stroke-width="1.6" stroke-linejoin="round"/>' +
+    (k === 'strat' ? '<path d="M18 74 Q30 70 42 74 L40 96 Q30 100 20 96Z" fill="' + C[1] + '" opacity=".9"/>' : '') +
+    (k === 'tele' ? '<path d="M20 72 L40 72 L41 92 Q30 96 19 92Z" fill="' + C[1] + '"/>' : '') +
+    '<rect x="24" y="' + (k === 'mockingbird' ? 74 : 70) + '" width="12" height="4" rx="1.2" fill="' + (k === 'lespaul' ? C[1] : '#2a2a30') + '"/>' +
+    '<rect x="24" y="' + (k === 'mockingbird' ? 87 : 84) + '" width="12" height="4" rx="1.2" fill="' + (k === 'lespaul' ? C[1] : '#2a2a30') + '"/>' +
+    '<rect x="22" y="100" width="16" height="3" rx="1" fill="#c8c8d0"/><circle cx="40" cy="104" r="1.8" fill="#d8d8e0"/><circle cx="20" cy="104" r="1.8" fill="#d8d8e0"/></svg>';
+}
+function guitarCard(k) { // 1本ぶんを1つのカード（イラスト・名前・説明・値段・押すとできること）にまとめる
+  var g = GUITARS[k], perm = Store.hasGuitarPerm(k), sp = !!(S && S.gtrSp && S.gtrSp[k]), own = perm || sp, sel = CFG.guitar === k;
+  var act = own ? (sel ? '✔ 使用中' : '使う') : '購入 ▶';
+  var info = own ? (perm ? '所有済み（ずっと使える）' : 'SPで購入済み（このストーリーのみ）') : '<b>' + g.sp + ' SP</b>（このストーリーのみ）／<b>' + Store.price(g.pid, g.yen) + '</b>（ずっと）';
+  return { id: k, into: '#gtrList', cls: 'gtrcard' + (sel ? ' sel' : own ? '' : ' buy'), html: '<span class="gtrsvg">' + guitarSvg(k) + '</span><span class="t"><b>' + g.name + '</b><small>' + g.desc + '</small><small class="gp">' + info + '</small></span><span class="gact">' + act + '</span>' };
+}
 async function guitarMenu() {
   while (true) {
-    var cards = GUITAR_IDS.map(function (k) { var g = GUITARS[k], own = Store.hasGuitar(k), sel = CFG.guitar === k; return '<div class="gcard"><span class="gtrimg" style="background-image:url(' + (Art.url('live_hero_' + k + '_play') || '') + ')"></span><span class="t"><b>' + g.name + '</b>' + (sel ? ' <span class="tag">使用中</span>' : '') + '<small>' + g.desc + '</small><small>' + (own ? '所有済み' : Store.price(g.pid, g.yen) + '（買い切り）') + '</small></span></div>'; }).join('');
-    var btns = GUITAR_IDS.map(function (k) { var own = Store.hasGuitar(k); return { id: k, t: own ? (CFG.guitar === k ? '✔ ' + GUITARS[k].short + '（使用中）' : GUITARS[k].short + 'を使う') : '🛒 ' + GUITARS[k].short + ' を購入（' + Store.price(GUITARS[k].pid, GUITARS[k].yen) + '）', cls: own ? (CFG.guitar === k ? 'gold c' : 'c') : 'pink c' }; });
-    btns.push({ id: 'restore', t: '購入を復元', cls: 'c' }); btns.push({ id: 'back', t: 'もどる', cls: 'c' });
-    var r = await UI.sheet('<h2>🎸 ギター</h2><div class="sub">使うギターで、ライブ中の主人公の姿が変わります。購入したギターは、物語をはじめからやり直しても使えます。</div><div class="gl">' + cards + '</div>', btns);
+    if (S) S.gtrSp = S.gtrSp || {};
+    var btns = GUITAR_IDS.map(guitarCard); btns.push({ id: 'restore', t: '購入を復元', cls: 'c' }); btns.push({ id: 'back', t: 'もどる', cls: 'c' });
+    var r = await UI.sheet('<h2>🎸 ギター</h2><div class="sub">使うギターで、ライブ中の主人公の姿が変わります。<br>・円で買う：新しく物語を始めても、ずっと使えます。<br>・SPで買う：いまの物語のあいだだけ使えます（次の物語には持ち越せません）。' + (S ? '　いまのSP <b>' + S.sp + '</b>' : '') + '</div><div class="gl gtrlist" id="gtrList"></div>', btns);
     if (r === 'back') return;
-    if (r === 'restore') { var rs = await Store.restore(); UI.toast(rs.ok ? '購入を復元しました（所有ギター ' + (Store.guitarCount() + 1) + '本）' : rs.msg); continue; }
+    if (r === 'restore') { var rs = await Store.restore(); UI.toast(rs.ok ? '購入を復元しました（円で買ったギター ' + (Store.guitarCount() + 1) + '本）' : rs.msg); continue; }
     if (Store.hasGuitar(r)) { CFG.guitar = r; saveCfg(); UI.toast(GUITARS[r].name + 'に持ち替えた'); continue; }
-    UI.toast('購入手続き中…'); var b = await Store.buyGuitar(r);
-    if (b.ok) { CFG.guitar = r; saveCfg(); UI.toast(GUITARS[r].name + 'を手に入れた！ ありがとう！', 'gold'); SND.fanfare(); } else if (!b.cancel) UI.toast(b.msg || '購入できませんでした');
+    var g = GUITARS[r], canSp = !!S && S.sp >= g.sp;
+    var how = await UI.sheet('<h2>🎸 ' + g.name + '</h2><div class="sub"><span class="gtrsvg big">' + guitarSvg(r) + '</span>' + g.desc + '<br>どちらで買いますか？</div>', [
+      { id: 'sp', t: S ? (canSp ? g.sp + ' SPで買う（このストーリーのみ）' : g.sp + ' SPで買う（SPが足りません）') : g.sp + ' SPで買う（ゲーム中に買えます）', cls: 'gold c', dis: !canSp, why: S ? 'SPが足りません（練習やライブで貯めよう）' : 'ゲームをはじめると、SPで買えます' },
+      { id: 'yen', t: Store.price(g.pid, g.yen) + 'で買う（ずっと使える）', cls: 'pink c' }, { id: 'no', t: 'やめる', cls: 'c' }], true);
+    if (how === 'sp') { addSp(-g.sp, g.name, true); S.gtrSp[r] = 1; CFG.guitar = r; saveCfg(); save(true); UI.toast(g.name + 'を手に入れた！（このストーリーのみ）', 'gold'); SND.fanfare(); }
+    else if (how === 'yen') {
+      UI.toast('購入手続き中…'); var b = await Store.buyGuitar(r);
+      if (b.ok) { CFG.guitar = r; saveCfg(); UI.toast(g.name + 'を手に入れた！ ありがとう！', 'gold'); SND.fanfare(); } else if (!b.cancel) UI.toast(b.msg || '購入できませんでした');
+    }
   }
 }
 async function shopMenu() {
   var r = await UI.sheet('<h2>🛒 ショップ</h2><div class="sub">広告つきで最後まで無料で遊べます。</div>', [
     S ? { id: 'sp', html: '<span class="ic">💎</span><span class="t">SP +' + IAP_SP_AMOUNT + '<small>' + Store.price(IAP_SP, IAP_SP_YEN) + '・何回でも購入可（消耗型）</small></span>', cls: 'gold' } : { id: 'x', html: '<span class="ic">💎</span><span class="t">SP +' + IAP_SP_AMOUNT + '<small>ゲーム中に購入できます</small></span>', dis: true, why: 'ゲームをはじめるとSPを購入できます' },
     Store.hasFull() ? { id: 'x2', html: '<span class="ic">✨</span><span class="t">広告削除＋特典<small>購入済み・ありがとう！</small></span>', dis: true, why: '購入済みです' } : { id: 'full', html: '<span class="ic">✨</span><span class="t">広告削除＋特典<small>' + Store.price(IAP_FULL, IAP_FULL_YEN) + '・買い切り（SP+' + FULL_BONUS_SP + '）</small></span>', cls: 'pink' },
-    { id: 'gtr', html: '<span class="ic">🎸</span><span class="t">ギター<small>テレキャスター・レスポール・モッキンバード（各100円）</small></span>' },
+    { id: 'gtr', html: '<span class="ic">🎸</span><span class="t">ギター<small>テレキャスター・レスポール・モッキンバード（各100円／SPでも購入可）</small></span>' },
     { id: 'restore', t: '購入を復元', cls: 'c' }, { id: 'back', t: 'もどる', cls: 'c' }], true);
   if (r === 'sp') await spShop();
   if (r === 'gtr') await guitarMenu();
@@ -331,17 +378,13 @@ async function backupMenu() {
   }
 }
 async function cfgMenu() {
-  var r = await UI.sheet('<h2>⚙ 設定</h2><div class="sub">リズムのタイミングがずれると感じたら「タイミング調整」を変えてください。</div>', [
+  var r = await UI.sheet('<h2>⚙ 設定</h2>', [
     { id: 'snd', t: '効果音：' + (CFG.sound ? 'オン' : 'オフ'), cls: 'c' }, { id: 'bgm', t: 'BGM：' + (CFG.bgm ? 'オン' : 'オフ'), cls: 'c' },
     { id: 'spd', t: '文字の速さ：' + ['一瞬', 'ゆっくり', 'ふつう', 'はやい'][CFG.speed], cls: 'c' },
-    { id: 'off', t: 'タイミング調整：' + (CFG.offset > 0 ? '+' : '') + CFG.offset + 'ms（タップで20msずつ変更）', cls: 'c' },
-    { id: 'ns', t: 'バーの速さ：' + ['ふつう', 'はやい', 'とてもはやい'][CFG.noteSpeed || 0], cls: 'c' },
     { id: 'back', t: 'もどる', cls: 'c' }], true);
   if (r === 'snd') { CFG.sound = !CFG.sound; SND.setOn(CFG.sound); }
   if (r === 'bgm') { CFG.bgm = !CFG.bgm; if (!CFG.bgm) SND.stopBgm(); else SND.bgm('home'); }
   if (r === 'spd') CFG.speed = (CFG.speed + 1) % 4;
-  if (r === 'off') { CFG.offset = (CFG.offset || 0) + 20; if (CFG.offset > 100) CFG.offset = -100; }
-  if (r === 'ns') CFG.noteSpeed = ((CFG.noteSpeed || 0) + 1) % 3;
   saveCfg(); if (r !== 'back') return cfgMenu();
 }
 function backToTitle() { location.reload(); }
@@ -351,17 +394,19 @@ async function newGame() {
   var r = await UI.sheet('<h2>主人公の名前</h2><div class="sub">あとから変えられません。ギターとボーカルを担当する主人公です。</div><div class="lbl">名字</div><input class="nm" id="nFam" maxlength="6" value="早川"><div class="lbl">名前（呼ばれる名前）</div><input class="nm" id="nFirst" maxlength="6" value="奏太">', [{ id: 'ok', t: 'この名前ではじめる', cls: 'gold c' }, { id: 'back', t: 'もどる', cls: 'c' }], true);
   if (r !== 'ok') return false;
   var fam = ($('#nFam').value || '早川').trim().slice(0, 6) || '早川', first = ($('#nFirst').value || '奏太').trim().slice(0, 6) || '奏太';
-  S = newState(fam, first); if (Store.hasFull()) { S.flags.fullBonus = 1; S.sp += FULL_BONUS_SP; }
+  S = newState(fam, first); if (!Store.hasGuitarPerm(CFG.guitar)) { CFG.guitar = 'strat'; saveCfg(); } if (Store.hasFull()) { S.flags.fullBonus = 1; S.sp += FULL_BONUS_SP; }
   save(true); return true;
 }
 async function boot() {
   SND.setOn(CFG.sound);
   if (!GUITARS[CFG.guitar]) CFG.guitar = 'strat';
   $('#tVer').textContent = 'ver ' + VERSION;
+  // アプリを開いたらすぐ、トラッキング許可（ATT）を聞く（広告の最適化のため。拒否してもゲームも広告も使える）
+  if (window.BZNative && BZNative.isNative && BZNative.ads) setTimeout(function () { try { BZNative.ads.init(); } catch (e) {} }, 1200);
   bg('gate'); var u = Art.cg('title'); if (u) UI.cg('title');
   var sv = loadSave();
   if (sv) { $('#tCont').style.display = ''; $('#tCont').textContent = 'つづきから（' + monthInfo(sv.m).label + '）'; }
-  Store.init().then(function () { if (!Store.hasGuitar(CFG.guitar)) { CFG.guitar = 'strat'; saveCfg(); } if (S && Store.hasFull() && !S.flags.fullBonus) grantFullBonus(); });
+  Store.init().then(function () { if (!Store.hasGuitarPerm(CFG.guitar) && !(sv && sv.gtrSp && sv.gtrSp[CFG.guitar])) { CFG.guitar = 'strat'; saveCfg(); } if (S && Store.hasFull() && !S.flags.fullBonus) grantFullBonus(); });
   function start() { UI.cgOff(); $('#title').classList.add('off'); SND.unlock(); SND.bgm('home'); runGame().catch(onErr); }
   $('#tCont').onclick = function () { SND.unlock(); S = loadSave(); if (!S) return; S.outfit = {}; if (Store.hasFull() && !S.flags.fullBonus) { S.flags.fullBonus = 1; S.sp += FULL_BONUS_SP; } start(); };
   $('#tNew').onclick = async function () { SND.unlock(); if (sv && !(await UI.confirm('はじめから', '今のセーブデータは消えます（購入したギターや広告削除はそのまま使えます）。よろしいですか？', 'はじめから', 'やめる'))) return; if (await newGame()) start(); };

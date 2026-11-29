@@ -175,12 +175,22 @@ var Talk = (function () {
 })();
 
 /* ===================== プレゼント ===================== */
-var ITEMS = [
-  { id: 'ichigo', name: 'いちごオレ', ic: '🍓', cost: 15 }, { id: 'cookie', name: '手作りクッキーのセット', ic: '🍪', cost: 20 }, { id: 'sweets', name: 'スイーツの詰め合わせ', ic: '🍰', cost: 35 },
-  { id: 'coffee', name: 'コーヒー豆', ic: '☕', cost: 30 }, { id: 'ramen', name: 'ラーメン食事券', ic: '🍜', cost: 30 }, { id: 'pancake', name: 'パンケーキ店のギフト券', ic: '🥞', cost: 35 },
-  { id: 'cd', name: 'ロックのCD', ic: '💿', cost: 45 }, { id: 'pick', name: 'おしゃれなギターピック', ic: '🎸', cost: 25 }, { id: 'flower', name: '小さな花束', ic: '💐', cost: 40 },
-  { id: 'cat', name: '猫のぬいぐるみ', ic: '🐱', cost: 50 }, { id: 'book', name: '文庫本', ic: '📖', cost: 20 }, { id: 'towel', name: 'スポーツタオル', ic: '🧣', cost: 20 }
+var ITEMS = [ // cost は SP。60未満＝手頃、60〜199＝ちょっといいもの、200以上＝高価（lux：好感度が大きく上がる）
+  { id: 'ichigo', name: 'いちごオレ', ic: '🍓', cost: 30 }, { id: 'cookie', name: '手作りクッキーのセット', ic: '🍪', cost: 40 }, { id: 'book', name: '文庫本', ic: '📖', cost: 40 }, { id: 'towel', name: 'スポーツタオル', ic: '🧣', cost: 40 },
+  { id: 'pick', name: 'おしゃれなギターピック', ic: '🎸', cost: 50 }, { id: 'coffee', name: 'コーヒー豆', ic: '☕', cost: 60 }, { id: 'ramen', name: 'ラーメン食事券', ic: '🍜', cost: 60 },
+  { id: 'sweets', name: 'スイーツの詰め合わせ', ic: '🍰', cost: 70 }, { id: 'pancake', name: 'パンケーキ店のギフト券', ic: '🥞', cost: 70 }, { id: 'flower', name: '小さな花束', ic: '💐', cost: 80 },
+  { id: 'cd', name: 'ロックのCD', ic: '💿', cost: 90 }, { id: 'cat', name: '猫のぬいぐるみ', ic: '🐱', cost: 100 },
+  { id: 'rose', name: 'バラの花束', ic: '🌹', cost: 220, lux: 1 }, { id: 'perfume', name: '香水', ic: '🧴', cost: 240, lux: 1 }, { id: 'necklace', name: 'ペンダントネックレス', ic: '📿', cost: 260, lux: 1 },
+  { id: 'ticket', name: '人気バンドのペアチケット', ic: '🎫', cost: 260, lux: 1 }, { id: 'teddy', name: '特大のテディベア', ic: '🧸', cost: 280, lux: 1 }, { id: 'dinner', name: '高級ディナーの招待券', ic: '🍽', cost: 300, lux: 1 },
+  { id: 'headphone', name: '高級ヘッドホン', ic: '🎧', cost: 340, lux: 1 }, { id: 'watch', name: '腕時計', ic: '⌚', cost: 380, lux: 1 }, { id: 'bag', name: 'ブランドのバッグ', ic: '👜', cost: 420, lux: 1 }, { id: 'ring', name: '銀のペアリング', ic: '💍', cost: 500, lux: 1 }
 ];
+var LUX_PREF = { // 高価なプレゼントの、ヒロインごとの好み（それ以外は「ふつう」の反応でも、好感度はしっかり上がる）
+  hinata: { love: ['teddy', 'rose'], like: ['necklace', 'dinner', 'ticket'] }, nagi: { love: ['headphone', 'watch'], like: ['ticket', 'perfume'] },
+  mahiru: { love: ['dinner', 'ticket'], like: ['watch', 'headphone'] }, koharu: { love: ['necklace', 'rose'], like: ['teddy', 'bag', 'ring'] },
+  shizuku: { love: ['perfume', 'ticket'], like: ['bag', 'watch', 'necklace'] }, kotori: { love: ['teddy', 'dinner'], like: ['necklace', 'rose'] }
+};
+Object.keys(LUX_PREF).forEach(function (g) { var pr = CH[g].gift; pr.love = (pr.love || []).concat(LUX_PREF[g].love); pr.like = (pr.like || []).concat(LUX_PREF[g].like); });
+function itemTier(it) { return it.cost >= 200 ? 2 : it.cost >= 60 ? 1 : 0; }
 var ITEM = {}; ITEMS.forEach(function (i) { ITEM[i.id] = i; });
 var GIFT_R = { // 好み別の反応（love/like/normal/dislike）
   hinata: { love: ['g:laugh:わあ！ これ、ずっと欲しかったの！ ありがとう、%ME%くん！', 'g:smile:大好きなもの、覚えててくれたんだ。…うれしい！'], like: ['g:smile:ありがとう！ 大事にするね！', 'g:shy:えへへ、うれしいな。'], normal: ['g:smile:ありがとう。気持ちが嬉しいよ！'], dislike: ['g:normal:あ…ありがとう。…せっかくだから、使ってみるね。'] },
@@ -191,29 +201,41 @@ var GIFT_R = { // 好み別の反応（love/like/normal/dislike）
   kotori: { love: ['g:laugh:ふわあ！ これ！ 欲しかったんです！ 先輩、ありがとうございます！', 'g:shy:先輩が選んでくれたものなら、何でも宝物ですけど…これは特別です！'], like: ['g:smile:ありがとうございますっ！ うれしいです！', 'g:shy:大事にします！'], normal: ['g:smile:ありがとうございます！ うれしいです！'], dislike: ['g:normal:あ…ありがとうございます。…大事に、使います…。'] }
 };
 var Gift = {
+  luxLines: {
+    hinata: [['surprise', 'えっ、こ、こんなに高いもの…！？ もらっていいの…？'], ['shy', '%ME%くん、無理してない…？ うれしいけど、心配になっちゃう…。']],
+    nagi: [['surprise', '…これ、高いでしょう。…どうして、そこまで。'], ['shy', '…こんなの、もらったことない。']],
+    mahiru: [['surprise', 'ええっ!? これ、めちゃくちゃ高いやつじゃん！ いいのか!?'], ['shy', '…な、なんだよ。急にこんなの、照れるだろ。']],
+    koharu: [['surprise', 'え…こんな高価なもの、いただけないよ…。でも…うれしい。'], ['shy', '%ME%くん、ほんとに、私のために…？']],
+    shizuku: [['surprise', 'は!? な、なによこれ、高そうじゃない…！ ばか、無理しないでよ！'], ['shy', '…こんなことされたら、断れないじゃない。']],
+    kotori: [['surprise', 'ふええっ!? せ、先輩！ これ、すっごく高いやつです！'], ['shy', '…宝物にします。一生、大事にします…！']]
+  },
+  luxLine: function (g) { return pick(Gift.luxLines[g]); },
   give: async function (g, iid) {
     bg(g === 'shizuku' ? 'street' : 'clubroom'); var of = g === 'shizuku' && [12, 1, 2].indexOf(monOf()) >= 0 ? 'winter' : 'uniform'; S.outfit[g] = of; UI.hide();
     var pr = CH[g].gift || {}; var kind = (pr.love || []).indexOf(iid) >= 0 ? 'love' : (pr.like || []).indexOf(iid) >= 0 ? 'like' : (pr.dislike || []).indexOf(iid) >= 0 ? 'dislike' : 'normal';
     await nar(ITEM[iid].name + 'を、' + CH[g].name + 'に渡した。');
     var line = pick(GIFT_R[g][kind]).split(':'); await say(g, line.slice(2).join(':'), line[1]);
-    S.gifts[g] = (S.gifts[g] || 0) + 1; addAff(g, BAL.giftGain[kind], false, false);
+    if (itemTier(ITEM[iid]) === 2) { var lx = Gift.luxLine(g); await say(g, lx[1], lx[0]); }
+    S.gifts[g] = (S.gifts[g] || 0) + 1; addAff(g, BAL.giftGain[itemTier(ITEM[iid])][kind], false, itemTier(ITEM[iid]) === 2 ? 'lux' : 'spend');
     if (kind === 'love') { SND.heart(); } delete S.outfit[g];
   }
 };
 
 /* ===================== デート ===================== */
-var DatePlaces = [
-  { id: 'cafe', name: 'カフェ', ic: '☕', cost: 25, note: 'のんびりおしゃべり', bg: 'cafe' },
-  { id: 'shop', name: '楽器店めぐり', ic: '🎸', cost: 20, note: '機材を見て回る', bg: 'shop' },
-  { id: 'aquarium', name: '水族館', ic: '🐧', cost: 45, note: 'ゆっくり歩く', bg: 'aquarium' },
-  { id: 'amusement', name: '遊園地', ic: '🎡', cost: 55, note: '観覧車でひと息', bg: 'amusement' },
-  { id: 'riverside', name: '河川敷', ic: '🌇', cost: 0, note: '夕焼けを見ながら歩く', bg: 'riverside' },
-  { id: 'live', name: 'ライブハウスで他校のライブを観る', ic: '🎤', cost: 35, note: '客席から応援', bg: 'livehouse_out' },
-  { id: 'beach', name: '海', ic: '🏖', cost: 50, note: '水着で遊ぶ（7〜8月）', mon: [7, 8], bg: 'beach' },
-  { id: 'festival', name: '夏祭り', ic: '🎆', cost: 45, note: '浴衣で花火（8月）', mon: [8], bg: 'festival' },
-  { id: 'kyoto', name: '京都の町並み', ic: '🍁', cost: 55, note: '紅葉さんぽ（10〜11月）', mon: [10, 11], bg: 'kyoto' },
-  { id: 'station', name: '駅前イルミネーション', ic: '🎄', cost: 50, note: '冬の夜（12月）', mon: [12], bg: 'station' },
-  { id: 'shrine', name: '初詣', ic: '⛩', cost: 30, note: '新年のお参り（1月）', mon: [1], bg: 'shrine' }
+var DatePlaces = [ // cost は SP。lux＝高価なデート（好感度が大きく上がる）
+  { id: 'riverside', name: '河川敷', ic: '🌇', cost: 0, note: '夕焼けを見ながら歩く（無料）', bg: 'riverside' },
+  { id: 'shop', name: '楽器店めぐり', ic: '🎸', cost: 45, note: '機材を見て回る', bg: 'shop' },
+  { id: 'cafe', name: 'カフェ', ic: '☕', cost: 55, note: 'のんびりおしゃべり', bg: 'cafe' },
+  { id: 'shrine', name: '初詣', ic: '⛩', cost: 70, note: '新年のお参り（1月）', mon: [1], bg: 'shrine' },
+  { id: 'live', name: 'ライブハウスで他校のライブを観る', ic: '🎤', cost: 80, note: '客席から応援', bg: 'livehouse_out' },
+  { id: 'aquarium', name: '水族館', ic: '🐧', cost: 100, note: 'ゆっくり歩く', bg: 'aquarium' },
+  { id: 'festival', name: '夏祭り', ic: '🎆', cost: 100, note: '浴衣で花火（8月）', mon: [8], bg: 'festival' },
+  { id: 'beach', name: '海', ic: '🏖', cost: 110, note: '水着で遊ぶ（7〜8月）', mon: [7, 8], bg: 'beach' },
+  { id: 'station', name: '駅前イルミネーション', ic: '🎄', cost: 110, note: '冬の夜（12月）', mon: [12], bg: 'station' },
+  { id: 'amusement', name: '遊園地', ic: '🎡', cost: 120, note: '観覧車でひと息', bg: 'amusement' },
+  { id: 'kyoto', name: '京都の町並み', ic: '🍁', cost: 120, note: '紅葉さんぽ（10〜11月）', mon: [10, 11], bg: 'kyoto' },
+  { id: 'nightview', name: '展望台で夜景', ic: '🌃', cost: 180, note: '✨高価：特別な夜', bg: 'nightstreet', lux: 1, minY: 1 },
+  { id: 'dinner', name: '夜景の見えるレストラン', ic: '🍽', cost: 240, note: '✨高価：ドレスアップして', bg: 'nightstreet', lux: 1, minY: 1 }
 ];
 var DATE_NAR = {
   cafe: ['窓際の席に向かい合って座った。甘い香りが漂っている。', '店内には、小さな音量でジャズが流れていた。', '二人で、ケーキを分け合うことにした。'],
@@ -226,7 +248,9 @@ var DATE_NAR = {
   festival: ['夏祭りの夜。提灯の灯りが、道に並んでいる。', '金魚すくいに挑戦したけど、すぐに破れた。', '夜空に、大輪の花火が咲いた。'],
   kyoto: ['紅葉が、石畳の道を赤く彩っている。', '古い町並みを、肩を並べて歩いた。', '五重塔が、夕焼けの空に浮かび上がった。'],
   station: ['駅前のイルミネーションが、光の木のように輝いている。', '白い息が、冬の空気に溶けていく。', 'ツリーの前で、人々が写真を撮っていた。'],
-  shrine: ['雪が薄く積もる神社。鳥居が朱色に映えている。', '二人で並んで、手を合わせた。', 'おみくじを引いて、結果を見せ合った。']
+  shrine: ['雪が薄く積もる神社。鳥居が朱色に映えている。', '二人で並んで、手を合わせた。', 'おみくじを引いて、結果を見せ合った。'],
+  nightview: ['展望台から、街の灯りが宝石のように広がっている。', '夜風が、ふたりの間をそっと通り抜けた。', '遠くで、電車の光が線になって流れていく。'],
+  dinner: ['夜景の見えるレストラン。窓際の席に、キャンドルが灯っている。', 'ぎこちない手つきで、ナイフとフォークを動かした。', 'デザートのプレートに、小さなチョコの文字が書かれていた。']
 };
 var DATE_SP = { // 場所ごとの、ヒロイン別のひとこと
   cafe: { hinata: 'いちごのパフェ、ひとくち交換しよ？', nagi: '…ここのブラック、豆の香りがいい。', mahiru: 'ケーキ…でも、ラーメンの方が好きかも！', koharu: 'このクッキー、帰ったら再現してみるね。', shizuku: '…別に、甘いものが好きなわけじゃ…。', kotori: 'パンケーキ！ パンケーキありますっ！' },
@@ -239,6 +263,8 @@ var DATE_SP = { // 場所ごとの、ヒロイン別のひとこと
   festival: { hinata: '浴衣、似合うかな？ えへへ、頑張って着たんだ。', nagi: '…浴衣、動きにくい。…でも、悪くない。', mahiru: '射的！ 全部倒す！', koharu: 'りんご飴、ひとくち食べる？', shizuku: '…下駄、慣れてないから、ゆっくり歩いて。', kotori: '先輩、花火！ きれいですー！' },
   kyoto: { hinata: '紅葉、きれい…！ 写真撮ろうよ！', nagi: '…古い町並みは、静かで、好き。', mahiru: '抹茶ソフト！ 食べようぜ！', koharu: '落ち葉を拾って、栞にしようかな。', shizuku: '…こういうとこで歌ったら、響きそう。', kotori: 'お団子！ あっちのお団子、食べたいです！' },
   station: { hinata: 'イルミネーション、きらきらだね…！', nagi: '…寒い。…でも、きれい。', mahiru: 'おお！ ピカピカだ！', koharu: '光の木、ほんとにきれいだね。', shizuku: '…べ、別に、一緒に来たかったわけじゃない…けど。', kotori: '先輩、写真撮りましょう！' },
+  nightview: { hinata: '街、きらきらしてる…。宝石箱みたいだね。', nagi: '…夜の景色は、音がしない。…でも、嫌いじゃない。', mahiru: 'うおお、高い！ ここから叫んだら、街中に聞こえるかな！', koharu: '星空も好きだけど、こういう夜景もきれいだね。', shizuku: '…こんなとこ、誘うなんて。…意外とロマンチストね。', kotori: 'ふわあ…！ 先輩、街が全部おもちゃみたいです！' },
+  dinner: { hinata: 'こ、こんなおしゃれなお店、初めて…。緊張するね。', nagi: '…ナイフとフォーク、どっちから使うの。…教えて。', mahiru: 'うわっ、肉が光ってる！ これ、一口でいくのは…だめ？', koharu: '…背伸びしすぎかな、私たち。でも、うれしい。', shizuku: '…べ、別に、こんなお店に慣れてるわけじゃないんだから。', kotori: 'せ、先輩！ フォークがいっぱいです！ どれ使うんですか!?' },
   shrine: { hinata: '今年はどんな一年になるかなー。', nagi: '…お願いは、ひとつだけ。…内緒。', mahiru: '大吉！ 大吉狙うぞ！', koharu: '今年も、一年、%ME%くんと一緒に。', shizuku: '…今年こそ、あんたに勝ちますように。', kotori: 'ギターが上達しますように！ …と、先輩と一緒にいられますように！' }
 };
 var DATE_VOICE = {
@@ -258,7 +284,7 @@ var DateScene = {
     await nar(CH[g].name + 'と' + pl.name + 'に出かけた。');
     var s = pick(V.greet).split(':'); await say(g, s.slice(2).join(':'), s[1]);
     await nar(lines[0]);
-    var sp = DATE_SP[pl.id][g]; await say(g, sp, pl.id === 'beach' || pl.id === 'festival' ? 'shy' : 'smile');
+    var sp = DATE_SP[pl.id][g]; if (Array.isArray(sp)) sp = pick(sp); await say(g, sp, pl.id === 'beach' || pl.id === 'festival' ? 'shy' : 'smile');
     await nar(pick(lines.slice(1)));
     var f = pick(V.fun).split(':'); await say(g, f.slice(2).join(':'), f[1]);
     var k = await choose([{ t: '楽しそうでよかった', v: 0 }, { t: lv >= 2 ? 'そっと隣に寄る' : '少しだけ歩幅を合わせる', v: 1 }, { t: '飲み物をおごる', v: 2 }]);
@@ -267,6 +293,6 @@ var DateScene = {
     else if (k === 2) await say(g, '…ありがとう。' + (g === 'shizuku' ? 'べ、別に、おごってもらうつもりじゃなかったんだから。' : 'うれしい。'), 'smile');
     else await say(g, pick(['うん、楽しいよ！', 'ありがとう。%ME%くんも楽しそうでよかった。'].map(function (x) { return g === 'nagi' ? '…うん。楽しい。' : g === 'shizuku' ? '…ふん。当たり前でしょ。' : x; })), 'smile');
     var b = pick(V.bye).split(':'); await say(g, b.slice(2).join(':'), b[1]);
-    addAff(g, gain, false, true); S.dates[g] = (S.dates[g] || 0) + 1; delete S.outfit[g];
+    addAff(g, gain + (pl.lux ? 2 : 0), false, pl.lux ? 'lux' : 'spend'); S.dates[g] = (S.dates[g] || 0) + 1; delete S.outfit[g];
   }
 };

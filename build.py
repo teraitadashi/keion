@@ -8,7 +8,7 @@
 import os, sys, json, base64, shutil
 root = os.path.dirname(os.path.abspath(__file__))
 native = '--native' in sys.argv
-JS = ['core.js', 'chars.js', 'songs.js', 'art.js', 'ui.js', 'live.js', 'game.js', 'talk.js', 'events.js', 'story.js', 'main.js']
+JS = ['core.js', 'chars.js', 'songs.js', 'art.js', 'ui.js', 'live.js', 'game.js', 'talk.js', 'events.js', 'story.js', 'talk_more.js', 'main.js']
 src = open(f'{root}/src/index.src.html', encoding='utf-8').read()
 js = '\n'.join(open(f'{root}/src/js/{f}', encoding='utf-8').read() for f in JS)
 imgdir = f'{root}/src/img'

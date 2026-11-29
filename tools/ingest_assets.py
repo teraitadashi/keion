@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Sparkで作った画像をゲームに取り込む。
-使い方: python3 tools/ingest_assets.py <画像フォルダ>
+使い方: python3 tools/ingest_assets.py <画像フォルダ> [--chars-only（人物だけ取り込み直す）]
   人物（<人物ID>_<種類>.png / <人物ID>.png）… 背景のマゼンタ #FF00FF を透過 → 余白を詰める → 高さ1100pxに縮小 → webp
   背景（bg_*.png）・イベントCG（cg_*.png）・ライブ映像（live_*.png）… 縦長 1080×1920 に切り抜き → webp
   出力先: src/img/<名前>.webp（build.py が www/img と dist/single.html に入れる）
@@ -14,11 +14,14 @@ OUT = os.path.join(ROOT, 'src', 'img')
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 
 def key_out_magenta(im):
-    """背景（画像の外周の色）を透過する。マゼンタ〜ピンク系の背景に対応。
-    外周とつながっている、背景色に近い画素だけを消す（服の中の同じ色は残す）"""
+    """背景（画像の外周の色＝マゼンタ〜ピンク〜紫系）を透過する。
+    ①外周とつながる背景色に近い画素 ②「マゼンタっぽさ」(min(R,B)-G)が強い画素は、髪の間・腕のすき間など閉じた場所でも消す
+    ③縁は、背景色の混ざった画素を内側の本当の色で塗り直し、半透明に整えて、紫のふち取りを残さない"""
     from scipy import ndimage
     a = np.asarray(im.convert('RGB'), dtype=np.float32)
     H, W, _ = a.shape
+    R, G, B = a[..., 0], a[..., 1], a[..., 2]
+    mg = np.minimum(R, B) - G                      # 背景のマゼンタ ≒ 250、肌・髪・服 ≒ 0〜50
     border = np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3), a[:, :6].reshape(-1, 3), a[:, -6:].reshape(-1, 3)])
     bgc = np.median(border, axis=0)
     d = np.sqrt(((a - bgc) ** 2).sum(-1))
@@ -26,21 +29,20 @@ def key_out_magenta(im):
     lab, n = ndimage.label(near)
     edge_labels = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
     bg = np.isin(lab, list(edge_labels))
-    # 髪の間などに閉じ込められた背景（外周とつながっていない部分）も、色がほぼ同じで一定以上の大きさなら消す
-    tight = d < 38
-    lab2, n2 = ndimage.label(tight)
-    if n2:
-        sizes = ndimage.sum(tight, lab2, range(1, n2 + 1))
-        big = np.nonzero(sizes > 250)[0] + 1
-        bg |= np.isin(lab2, big)
-    # 境界をなめらかに（背景からの距離で半透明に）
-    soft = np.clip((d - 40) / 50, 0, 1)
-    al = np.where(bg, 0.0, 1.0)
-    ring = ndimage.binary_dilation(bg, iterations=2) & ~bg
-    al = np.where(ring, np.maximum(soft, 0.0), al)
+    strong = (mg > 85) & (R > 100) & (B > 100)     # 暗い紫のすき間も含めて、強いマゼンタ系は背景
+    bg = ndimage.binary_opening(bg, iterations=1) | strong  # 背景色に近いだけの孤立点は残し、強いマゼンタ系は必ず消す
+    # 縁（背景から2画素）：色を内側の色で塗り直し、透明度はマゼンタっぽさで決める
+    ring = ndimage.binary_dilation(bg, iterations=3) & ~bg
+    core = ~ndimage.binary_dilation(bg, iterations=3) & ~bg
+    idx = ndimage.distance_transform_edt(~core, return_distances=False, return_indices=True)
     rgb = a.copy()
-    # 縁に残る背景色のにじみを弱める
-    rgb[ring] = np.clip(a[ring] + (a[ring] - bgc) * 0.3, 0, 255)
+    for c in range(3): rgb[..., c][ring] = a[..., c][idx[0], idx[1]][ring]
+    mbg = max(float(np.minimum(bgc[0], bgc[2]) - bgc[1]), 120.0)
+    alpha_ring = np.clip(1.0 - (mg - 25.0) / (mbg - 25.0), 0, 1)
+    alpha_ring = np.clip((alpha_ring - 0.35) / 0.55, 0, 1)   # 背景寄りの画素は消し、内側寄りは残す
+    al = np.where(bg, 0.0, 1.0)
+    al = np.where(ring, alpha_ring, al)
+    al = ndimage.gaussian_filter(al, 0.6) * (~bg)
     return Image.fromarray(np.dstack([rgb, al * 255.0]).astype(np.uint8), 'RGBA')
 
 def cover(im, W=1080, H=1920):
@@ -49,7 +51,7 @@ def cover(im, W=1080, H=1920):
     l, t = (w - W) // 2, (h - H) // 2
     return im.crop((l, t, l + W, t + H))
 
-def main(folder):
+def main(folder, chars_only=False):
     os.makedirs(OUT, exist_ok=True)
     done, skip = [], []
     for fn in sorted(os.listdir(folder)):
@@ -57,6 +59,7 @@ def main(folder):
         if not m: skip.append(fn); continue
         name = m.group(1).lower()
         if name.startswith('ref_'): continue
+        if chars_only and (name.startswith('bg_') or name.startswith('cg_') or name.startswith('live_')): continue
         im = Image.open(os.path.join(folder, fn))
         if name.startswith('bg_') or name.startswith('cg_') or name.startswith('live_'):
             out = cover(im); out.save(os.path.join(OUT, name + '.webp'), 'WEBP', quality=80, method=6)
@@ -77,4 +80,4 @@ def main(folder):
 
 if __name__ == '__main__':
     if len(sys.argv) < 2: sys.exit(__doc__)
-    main(sys.argv[1])
+    main(sys.argv[1], '--chars-only' in sys.argv)
