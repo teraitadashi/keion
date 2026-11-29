@@ -39,13 +39,13 @@ function addSp(n, why, quiet) {
   S.sp = Math.max(0, S.sp + n); if (n > 0) S.spEarned += n; else S.spSpent -= n;
   UI.status(); if (!quiet) { UI.toast((n > 0 ? 'SP +' + n : 'SP ' + n) + (why ? '　' + why : '') + '\nバンド力 ' + bandPower(), n > 0 ? 'gold' : ''); if (n > 0) { SND.sp(); Platform.haptic('light'); } }
 }
-/* 好感度：1ヶ月に上がる量には上限がある（話す 1.2／デート・プレゼント 1.6／高価なデート・プレゼントでさらに 1.8）。
-   好感度が高いほど上がりにくい（45以上×0.75、70以上×0.55）。kind：'talk'（既定）／'spend'（デート・プレゼント・季節イベント）／'lux'（高価なもの：spend＋lux の枠を使う）／'event'（恋愛イベント。枠なし） */
-var AFF_CAP = { t: 1.2, s: 1.6, l: 1.8 };
+/* 好感度：1ヶ月に上がる量には上限がある（話す 2.5／デート・プレゼント 3.0／高価なデート・プレゼントでさらに 3.5）。
+   好感度が高いほど上がりにくい（45以上×0.85、70以上×0.7）。kind：'talk'（既定）／'spend'（デート・プレゼント・季節イベント）／'lux'（高価なもの：spend＋lux の枠を使う）／'event'（恋愛イベント。枠なし） */
+var AFF_CAP = { t: 2.5, s: 3.0, l: 3.5 };
 function addAff(g, n, quiet, kind) {
   if (!n) return; var before = affLv(g);
   if (n > 0) {
-    var cur = S.aff[g] || 0, mult = cur >= 70 ? 0.55 : cur >= 45 ? 0.75 : 1, g2 = n * mult;
+    var cur = S.aff[g] || 0, mult = cur >= 70 ? 0.7 : cur >= 45 ? 0.85 : 1, g2 = n * mult;
     var pools = kind === 'lux' ? ['s', 'l'] : (kind === 'spend' || kind === true) ? ['s'] : kind === 'event' ? [] : ['t'];
     if (pools.length) {
       S.mAff = S.mAff || {}; var take = 0, want = g2;
