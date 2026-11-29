@@ -128,9 +128,9 @@ var Events = (function () {
     valentine: { bg: 'class', title: '🍫 バレンタイン', open: '2月14日。放課後の教室は、少しだけそわそわした空気だ。', mid: ['夕日が、教室に長い影を作っている。', '廊下の向こうから、笑い声が聞こえた。'], mon: [2] },
     kyoto: { bg: 'kyoto', title: '🍁 修学旅行', open: '修学旅行の京都。私服OKの班別行動で、紅葉に染まる古い町並みを散策している。', mid: ['石畳を歩きながら、お土産を見て回った。', '五重塔が、夕焼けの空に浮かび上がった。'], mon: [10, 11] }
   };
-  /* 相手を選ぶ。好感度20以上の子から。誰もいなければみんなで（仲間）過ごす */
+  /* 相手を選ぶ。好感度10以上の子から。誰もいなければみんなで（仲間）過ごす */
   async function partnerEvent(kind) {
-    var P = PEV[kind], list = metGirls().filter(function (g) { return (S.aff[g] || 0) >= 20; });
+    var P = PEV[kind], list = metGirls().filter(function (g) { return (S.aff[g] || 0) >= 10; });
     bg(P.bg); UI.hide(); await nar(P.title + '　' + P.open);
     var g;
     if (!list.length) {
