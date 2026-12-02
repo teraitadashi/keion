@@ -1,0 +1,20 @@
+name: asc-update
+# 公開済みアプリの更新版を用意（新バージョン・掲載文・更新内容）。手動実行（apply=true で反映）
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: '反映する場合は true'
+        default: 'false'
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "::add-mask::$ASC_KEY_P8"
+      - run: pip install pyjwt cryptography
+      - run: python3 tools/asc/asc.py update ${{ inputs.apply == 'true' && '--apply' || '' }}

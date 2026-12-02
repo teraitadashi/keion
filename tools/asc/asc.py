@@ -2,6 +2,8 @@
 """App Store Connect API 補助ツール。
   check             : 読み取りのみ（鍵・アプリ・ビルド・課金商品の状態を表示）
   setup [--apply]   : バンドルID/課金商品/掲載情報の差分を表示（--apply で反映）
+  update [--apply]  : 公開済みアプリの更新版（新バージョン・掲載文・更新内容）を用意
+  prepare [--apply] [--replace-screenshots] : ビルド紐づけ・スクリーンショットなど
 環境変数: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8（鍵の中身）"""
 import os, sys, json, time, hashlib, functools, urllib.request, urllib.error, urllib.parse
 print = functools.partial(print, flush=True)
@@ -11,6 +13,7 @@ API = 'https://api.appstoreconnect.apple.com'
 META = json.load(open(os.path.join(os.path.dirname(__file__), '../../store/metadata.json'), encoding='utf-8'))
 BUNDLE = META['bundleId']
 APPLY = '--apply' in sys.argv
+REPLACE_SS = '--replace-screenshots' in sys.argv   # 登録済みのスクリーンショットを消して、store/screenshots_asc の内容に入れ替える
 
 def token():
     p8 = os.environ['ASC_KEY_P8']
@@ -155,15 +158,20 @@ def ensure_listing(app):
             'primaryCategory': {'data': {'type': 'appCategories', 'id': META['primaryCategory']}},
             'primarySubcategoryOne': {'data': {'type': 'appCategories', 'id': META.get('subcategories', ['GAMES_SIMULATION'])[0]}},
             'primarySubcategoryTwo': {'data': {'type': 'appCategories', 'id': META.get('subcategories', ['', 'GAMES_ROLE_PLAYING'])[1]}}}}})
+    ensure_version(app)
+
+def ensure_version(app):
+    aid = app['id']
     vs = get(f'/v1/apps/{aid}/appStoreVersions?filter[appStoreState]=PREPARE_FOR_SUBMISSION')['data']
     if not vs:
         print('編集可能なバージョン: なし →', '作成' if APPLY else '(dry-run) 作成予定')
         if not APPLY: return
-        v = call('POST', '/v1/appStoreVersions', {'data': {'type': 'appStoreVersions', 'attributes': {'platform': 'IOS', 'versionString': '1.0', 'releaseType': 'MANUAL', 'copyright': META['copyright']},
+        v = call('POST', '/v1/appStoreVersions', {'data': {'type': 'appStoreVersions', 'attributes': {'platform': 'IOS', 'versionString': META.get('version', '1.0'), 'releaseType': META.get('releaseType', 'MANUAL'), 'copyright': META['copyright']},
             'relationships': {'app': {'data': {'type': 'apps', 'id': aid}}}}})['data']
     else: v = vs[0]
     vl = get(f'/v1/appStoreVersions/{v["id"]}/appStoreVersionLocalizations')['data']
     attrs = {'description': META['description'], 'keywords': META['keywords'], 'promotionalText': META['promotionalText'], 'supportUrl': META['supportUrl']}
+    if META.get('whatsNew'): attrs['whatsNew'] = META['whatsNew']   # 更新版の「このバージョンの新機能」
     jp = [l for l in vl if l['attributes']['locale'] == META['locale']]
     print('バージョン掲載文(ja):', 'あり→更新' if jp else 'なし→作成', '' if APPLY else '(dry-run)')
     if APPLY:
@@ -178,6 +186,13 @@ def ensure_listing(app):
         else: call('POST', '/v1/appStoreReviewDetails', {'data': {'type': 'appStoreReviewDetails', 'attributes': det,
                     'relationships': {'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': v['id']}}}}})
     print('※ 価格(無料)・スクリーンショット・年齢レーティング・ビルド紐づけは、続きの工程で設定します')
+
+def cmd_update():
+    """公開済みアプリの更新版を用意する: 新バージョンの作成・掲載文・更新内容（whatsNew）・審査メモ（--apply で反映）。アプリ情報（名前・カテゴリ）は触らない"""
+    print('== 反映モード ==' if APPLY else '== dry-run（差分表示のみ）==')
+    app = find_app()
+    if not app: raise SystemExit('アプリが見つかりません')
+    ensure_version(app)
 
 def cmd_setup():
     print('== 反映モード ==' if APPLY else '== dry-run（差分表示のみ）==')
@@ -314,12 +329,15 @@ def cmd_prepare():
     cur = [s for s in sets if s['attributes']['screenshotDisplayType'] == 'APP_IPHONE_67']
     folder = os.path.join(os.path.dirname(__file__), '../../store/screenshots_asc')
     files = sorted(os.listdir(folder))
-    if cur and get(f'/v1/appScreenshotSets/{cur[0]["id"]}/appScreenshots')['data']:
-        print('スクリーンショット: 登録済み')
+    cur_items = get(f'/v1/appScreenshotSets/{cur[0]["id"]}/appScreenshots')['data'] if cur else []
+    if cur_items and not REPLACE_SS:
+        print('スクリーンショット: 登録済み（入れ替えるときは --replace-screenshots）')
     elif APPLY:
         sid = cur[0]['id'] if cur else call('POST', '/v1/appScreenshotSets', {'data': {'type': 'appScreenshotSets',
             'attributes': {'screenshotDisplayType': 'APP_IPHONE_67'},
             'relationships': {'appStoreVersionLocalization': {'data': {'type': 'appStoreVersionLocalizations', 'id': lid}}}}})['data']['id']
+        for it in cur_items:
+            call('DELETE', f'/v1/appScreenshots/{it["id"]}'); print('  スクリーンショット削除:', it['attributes'].get('fileName'))
         for fn in files:
             path = os.path.join(folder, fn)
             res = call('POST', '/v1/appScreenshots', {'data': {'type': 'appScreenshots', 'attributes': {'fileName': fn, 'fileSize': os.path.getsize(path)},
@@ -414,6 +432,7 @@ if __name__ == '__main__':
     c = sys.argv[1] if len(sys.argv) > 1 else 'check'
     if c == 'testflight': cmd_testflight()
     elif c == 'prepare': cmd_prepare()
+    elif c == 'update': cmd_update()
     elif c == 'submit': cmd_submit()
     elif c == 'notes': cmd_notes()
     elif c == 'bundle':

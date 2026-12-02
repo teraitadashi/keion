@@ -24,18 +24,42 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function
 
 /* ===== 効果音（WebAudioで合成。素材ファイル不要） ===== */
 var SND = (function () {
-  var ctx = null, on = true, bgmT = null, bgmGain = null, bgmKind = null, out = null;
+  var ctx = null, on = true, bgmT = null, bgmGain = null, bgmKind = null, out = null, bgmWant = null, bgmPaused = false;
   var VOL = 3.2; // スマホのスピーカーでも聞こえるよう、合成音の音量を大きめにする
+  var lostSince = 0, lastMake = 0;
+  /* AudioContext を新しく作る。古いものは必ず閉じる（作りっぱなしにすると、iPhoneは数個で上限に達して音が出なくなる） */
+  function make() {
+    var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    if (ctx) { try { ctx.close(); } catch (e) {} }
+    ctx = new C(); bgmGain = null; lastMake = Date.now(); lostSince = 0;
+    out = ctx.createGain(); out.gain.value = 1; var comp = ctx.createDynamicsCompressor(); out.connect(comp); comp.connect(ctx.destination);
+    return ctx;
+  }
   function ac(force) {
     if (!on && !force) return null;
     try {
-      if (!ctx || ctx.state === 'closed' || ctx.state === 'interrupted') {
-        var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); bgmGain = null;
-        out = ctx.createGain(); out.gain.value = 1; var comp = ctx.createDynamicsCompressor(); out.connect(comp); comp.connect(ctx.destination);
-      }
-      if (ctx.state !== 'running') { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); }
+      if (!ctx || ctx.state === 'closed') { if (!make()) return null; }
+      else if (ctx.state !== 'running') {
+        var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {});
+        // 止まった（suspended / interrupted）状態が2.5秒を超えたら作り直す（ただし1秒に1回まで）
+        if (!lostSince) lostSince = Date.now();
+        if (Date.now() - lostSince > 2500 && Date.now() - lastMake > 1000) make();
+      } else lostSince = 0;
     } catch (e) { return null; }
     return ctx;
+  }
+  /* 他のアプリや広告から戻った時：まず再開を試し、動かなければ作り直す。BGMも再開する */
+  function recover() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try { if (ctx && ctx.state !== 'running') { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); } } catch (e) {}
+    [350, 1100, 2300].forEach(function (ms, i) {
+      setTimeout(function () {
+        if (!ctx || ctx.state === 'running') return;
+        try { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+        if (i === 2 && ctx.state !== 'running') { try { make(); } catch (e) {} }
+      }, ms);
+    });
+    var k = bgmKind || (bgmPaused ? null : bgmWant); if (k && CFG.bgm) { bgmKind = null; clearInterval(bgmT); bgmT = null; bgm(k); }
   }
   function tone(f, d, type, vol, when, glide) {
     var c = ac(); if (!c) return; var t = c.currentTime + (when || 0);
@@ -56,6 +80,7 @@ var SND = (function () {
     sad: [[440, 523, 659, 523], [392, 466, 587, 466], [349, 440, 523, 440], [330, 415, 494, 415]]
   };
   function bgm(kind) {
+    if (kind) { bgmWant = kind; bgmPaused = false; }
     if (bgmKind === kind) return; bgmKind = kind; clearInterval(bgmT); bgmT = null;
     if (!kind || !on || !CFG.bgm) return;
     var seq = BGM[kind] || BGM.home, step = 0, spd = kind === 'hot' ? 0.16 : kind === 'sad' ? 0.34 : 0.24;
@@ -68,14 +93,14 @@ var SND = (function () {
   return {
     ctx: function (force) { return ac(force); },
     dest: function (force) { ac(force); return out; },
-    /* 曲の再生前：AudioContextが running になるまで待つ（最長1.5秒）。止まったままなら作り直す。効果音オフでも曲は鳴らす */
+    /* 曲の再生前：AudioContextが running になるまで待つ（最長約3秒）。止まったままなら作り直す。効果音オフでも曲は鳴らす */
     ready: function () {
       return new Promise(function (res) {
-        var c = ac(true); if (!c) { res(null); return; } var t0 = Date.now(), tries = 0;
+        var c = ac(true); if (!c) { res(null); return; } var t0 = Date.now(), remade = false;
         (function chk() {
-          if (!c) { res(null); return; }
+          c = ctx; if (!c) { res(null); return; }
           if (c.state === 'running') { res(c); return; }
-          if (Date.now() - t0 > 1500) { if (tries++ === 0) { try { c.close(); } catch (e) {} ctx = null; c = ac(true); t0 = Date.now(); setTimeout(chk, 30); return; } res(c); return; }
+          if (Date.now() - t0 > 1500) { if (!remade) { remade = true; try { make(); } catch (e) {} t0 = Date.now(); setTimeout(chk, 30); return; } res(ctx); return; }
           try { var pr = c.resume(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
           setTimeout(chk, 30);
         })();
@@ -86,14 +111,10 @@ var SND = (function () {
     unlock: function () { var c = ac(true); if (c && out) { try { var b = c.createBuffer(1, 1, 22050), sr = c.createBufferSource(); sr.buffer = b; sr.connect(out); sr.start(0); } catch (e) {} } },
     setOn: function (v) { on = v; if (!v) { clearInterval(bgmT); bgmT = null; bgmKind = null; } },
     bgm: bgm,
-    stopBgm: function () { clearInterval(bgmT); bgmT = null; bgmKind = null; },
-    /* 他のアプリから戻った時：音声の状態を立て直す（止まっていれば作り直し、BGMを再開。次のタップで音が出せる） */
-    recover: function () {
-      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-      if (ctx && ctx.state !== 'running') { try { ctx.close(); } catch (e) {} ctx = null; out = null; bgmGain = null; }
-      var k = bgmKind; bgmKind = null; clearInterval(bgmT); bgmT = null; if (k) bgm(k);
-    },
-    refresh: function () { var k = bgmKind; bgmKind = null; if (ctx && ctx.state !== 'running') { try { ctx.close(); } catch (e) {} ctx = null; } if (k) bgm(k); },
+    stopBgm: function () { clearInterval(bgmT); bgmT = null; bgmKind = null; bgmPaused = true; }, // 一時停止（広告・ライブ中）。refresh()で、止める前のBGMに戻る
+    recover: recover,
+    /* 広告やライブのあと：広告プラグインが後からWebの音声を再開するので、少し待ってから立て直す */
+    refresh: function () { bgmPaused = false; setTimeout(recover, 700); },
     click: function () { tone(880, 0.06, 'square', 0.04); },
     next: function () { tone(1320, 0.04, 'sine', 0.03); },
     good: function () { tone(784, 0.12, 'triangle', 0.12); tone(1047, 0.18, 'triangle', 0.12, 0.1); },
@@ -201,7 +222,7 @@ var Store = (function () {
 var Ads = {
   show: function () {
     var n = (window.BZNative && BZNative.isNative && BZNative.ads) ? BZNative.ads : null;
-    if (n) return n.showInterstitial().catch(function () { return false; });
+    if (n) return n.showInterstitial().then(function (ok) { if (!ok && n.lastError) { var why = n.lastError(); if (typeof UI !== 'undefined' && UI.toast) UI.toast('広告を読み込めませんでした' + (why ? '\n（' + why + '）' : '')); } return ok; }).catch(function () { return false; });
     return new Promise(function (res) {
       var m = $('#adSim'), t = 3; $('#adSimT').textContent = t; m.classList.add('on');
       var iv = setInterval(function () { t--; $('#adSimT').textContent = t; if (t <= 0) { clearInterval(iv); m.classList.remove('on'); res(true); } }, 1000);
