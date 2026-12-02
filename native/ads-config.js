@@ -1,4 +1,4 @@
-// AdMobのID。アプリ: 軽音部ストーリー（iOS）
-// ※本番IDに差し替えるまでは Google のテスト用ID（テスト広告が出る）を使う。差し替えたら ADMOB_IS_TEST を false にする。
-export const ADMOB_INTERSTITIAL_ID = 'ca-app-pub-3940256099942544/4411468910';
-export const ADMOB_IS_TEST = true;
+// AdMobのID。アプリ: 軽音部 青春ストーリー（iOS）
+// 本番のアプリID・広告ユニットID（AdMobの画面で作成）。テスト表示はオフ。
+export const ADMOB_INTERSTITIAL_ID = 'ca-app-pub-5413494138817739/3532654424';
+export const ADMOB_IS_TEST = false;
