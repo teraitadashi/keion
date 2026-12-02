@@ -180,8 +180,9 @@ def ensure_version(app):
                     'relationships': {'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': v['id']}}}}})
         c = META['contact']
         rd = get(f'/v1/appStoreVersions/{v["id"]}/appStoreReviewDetail')['data']
+        prev_phone = ((rd or {}).get('attributes') or {}).get('contactPhone') or ''   # 前のバージョンの電話番号を引き継ぐ（環境変数があればそちら）
         det = {'contactFirstName': c['firstName'], 'contactLastName': c['lastName'], 'contactEmail': c['email'],
-               'contactPhone': os.environ.get('REVIEW_PHONE', ''), 'demoAccountRequired': False, 'notes': META['reviewNotes']}
+               'contactPhone': os.environ.get('REVIEW_PHONE') or prev_phone, 'demoAccountRequired': False, 'notes': META['reviewNotes']}
         if rd: call('PATCH', f'/v1/appStoreReviewDetails/{rd["id"]}', {'data': {'type': 'appStoreReviewDetails', 'id': rd['id'], 'attributes': det}})
         else: call('POST', '/v1/appStoreReviewDetails', {'data': {'type': 'appStoreReviewDetails', 'attributes': det,
                     'relationships': {'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': v['id']}}}}})
