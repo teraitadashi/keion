@@ -1,7 +1,7 @@
 /* ===== ゲーム本体：状態・カレンダー・スキルポイント・行動・ライブ・広告・メニュー ===== */
 var SAVE_KEY = 'kst_save_v1';
 var S = null;
-var VERSION = '1.1.0';
+var VERSION = '1.2.0';
 
 /* ---- バランス（数値はここに集約。tools/bot.js のシミュレーションで調整） ---- */
 var BAL = {
