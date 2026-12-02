@@ -277,7 +277,10 @@ def cmd_prepare():
            'parentalControls': False, 'ageAssurance': False, 'socialMedia': False, 'ageRatingOverrideV2': META.get('ageOverride', 'NONE'), 'koreaAgeRatingOverride': 'NONE'}
     print('年齢レーティング:', META.get('ageOverride', '自動判定'), 'を設定', '' if APPLY else '(dry-run)')
     if APPLY and ad:
-        call('PATCH', f'/v1/ageRatingDeclarations/{ad["id"]}', {'data': {'type': 'ageRatingDeclarations', 'id': ad['id'], 'attributes': age}})
+        try: call('PATCH', f'/v1/ageRatingDeclarations/{ad["id"]}', {'data': {'type': 'ageRatingDeclarations', 'id': ad['id'], 'attributes': age}})
+        except SystemExit as e:
+            if 'not editable' not in str(e.code): raise
+            print('   年齢レーティング: 公開中の情報は編集できないため、そのまま引き継ぎ')
     # 2. 価格（無料）
     sch = call('GET', f'/v1/apps/{aid}/appPriceSchedule', missing_ok=True)
     mp = call('GET', f'/v1/appPriceSchedules/{aid}/manualPrices', missing_ok=True) if (sch and sch.get('data')) else None
