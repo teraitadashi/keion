@@ -472,6 +472,7 @@ var Story = (function () {
     SND.heart(); await UI.kiss(g); await R([L[1], 'n:そっと頬に触れた唇は、桜の花びらみたいにやわらかかった。', L[2]]);
     UI.kissOff(); UI.cgOff();
   }
+  var CONFESS_SURE = 62, CONFESS_MIN = 38; // 告白：好感度62以上なら必ず成功。38〜61は確率（45%〜）で成功
   async function ending() {
     bg('sakura'); UI.hide(); S.outfit = {};
     await R(['n:3月。卒業式の日。満開の桜の下、卒業証書を手に、校舎を見上げた。', 'm:3年間、ここで、音を鳴らし続けた。', 'n:…そして、最後に、どうしても伝えたい想いがある。']);
@@ -482,7 +483,7 @@ var Story = (function () {
       var opts = cand.map(function (g) { return { t: CH[g].full + 'に想いを伝える', s: LV_NAME[affLv(g)], v: g }; }); opts.push({ t: '想いは、胸にしまう', s: '友達のまま卒業する', v: 'none' });
       var g = await choose(opts);
       if (g !== 'none') {
-        S.outfit[g] = 'uniform'; var a = S.aff[g] || 0, ok = a >= 75 || (a >= 55 && Math.random() < 0.3 + (a - 55) * 0.035);
+        S.outfit[g] = 'uniform'; var a = S.aff[g] || 0, ok = a >= CONFESS_SURE || (a >= CONFESS_MIN && Math.random() < 0.45 + (a - CONFESS_MIN) * 0.02);
         await R(['n:校舎裏の桜の木の下に、' + CH[g].name + 'を呼び出した。', g + ':shy:…どうしたの？ こんなところに呼び出して。', 'm:…ずっと、言いたかったことがあるんだ。', 'm:' + CH[g].name + '。…俺は、' + CH[g].name + 'のことが、好きだ。']);
         if (ok) { S.gf = g; heard = g; UI.cg('confess_' + g); await R([g + ':shy:…', g + ':smile:…私も。ずっと、ずっと、好きだった。', 'n:桜の花びらが、ふたりの周りに舞い落ちた。']); await wait(window.__auto ? 0 : 600); UI.cgOff(); SND.heart(); await kissScene(g); }
         else { S.confessFail[g] = 1; await R([g + ':sad:…ごめんなさい。…気持ちは、すごくうれしい。でも、…まだ、答えられない。', 'm:…そうか。伝えられただけで、よかった。', 'n:桜の花びらが、静かに、ふたりの足元に降り積もった。']); }

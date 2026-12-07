@@ -38,7 +38,7 @@ function preloadAd() {
 function showInterstitial() {
   return adsInit().then(function () {
     return new Promise(function (resolve) {
-      var done = false, hs = [], shown = false;
+      var done = false, hs = [], shown = false;   // done=true のあとは、遅れて広告を出さない（後から突然出るのを防ぐ）
       function fin(ok, why) { if (done) return; done = true; hs.forEach(function (h) { try { h.remove(); } catch (e) {} }); if (!ok && why) adErr = why; adReady = false; resolve(ok); setTimeout(preloadAd, 1500); }
       Promise.all([
         AdMob.addListener(InterstitialAdPluginEvents.Showed, function () { shown = true; }),
@@ -46,8 +46,8 @@ function showInterstitial() {
         AdMob.addListener(InterstitialAdPluginEvents.FailedToShow, function (e) { fin(false, 'show ' + errText(e)); })
       ]).then(function (a) { hs = a; if (done) hs.forEach(function (h) { try { h.remove(); } catch (e) {} }); });
       // 読み込み済みで新しければそのまま出す。読み込み中なら待つ。古い・無ければ読み込み直す（読み込み済みの広告は1時間で期限切れ）
-      (adLoading || Promise.resolve()).then(function () { var fresh = adReady && (Date.now() - adReadyAt) < 45 * 60 * 1000; return fresh ? null : loadAd(3); })
-        .then(function () { return AdMob.showInterstitial(); })
+      (adLoading || Promise.resolve()).then(function () { if (done) return null; var fresh = adReady && (Date.now() - adReadyAt) < 45 * 60 * 1000; return fresh ? null : loadAd(3); })
+        .then(function () { if (done) return null; return AdMob.showInterstitial(); })
         .catch(function (e) { fin(false, 'show ' + errText(e)); });
       setTimeout(function () { if (!shown) fin(false, 'not-shown'); }, 25000);   // 25秒たっても出なければあきらめる
       setTimeout(function () { fin(false, 'timeout'); }, 120000);

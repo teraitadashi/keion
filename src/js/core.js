@@ -50,17 +50,20 @@ var SND = (function () {
   }
   /* 他のアプリや広告から戻った時：まず再開を試し、動かなければ作り直す。BGMも再開する */
   function recover() {
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
     try { if (ctx && ctx.state !== 'running') { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); } } catch (e) {}
-    [350, 1100, 2300].forEach(function (ms, i) {
+    // 戻った直後は動き出すのが遅いことがあるので、数回見直す。動かなければ作り直す（作り直したあとも見直す）
+    [250, 700, 1500, 2600, 4000].forEach(function (ms, i) {
       setTimeout(function () {
         if (!ctx || ctx.state === 'running') return;
         try { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
-        if (i === 2 && ctx.state !== 'running') { try { make(); } catch (e) {} }
+        if (i >= 1 && ctx.state !== 'running') { try { make(); } catch (e) {} }
       }, ms);
     });
     var k = bgmKind || (bgmPaused ? null : bgmWant); if (k && CFG.bgm) { bgmKind = null; clearInterval(bgmT); bgmT = null; bgm(k); }
   }
+  /* 他のアプリへ移る・ロックするとき：音を止めておく（ロック画面に再生表示を出さない）。戻ったら recover() で再開 */
+  function goBackground() { try { if (ctx && ctx.state === 'running') { var pr = ctx.suspend(); if (pr && pr.catch) pr.catch(function () {}); } } catch (e) {} }
   function tone(f, d, type, vol, when, glide) {
     var c = ac(); if (!c) return; var t = c.currentTime + (when || 0);
     var o = c.createOscillator(), g = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (glide) o.frequency.exponentialRampToValueAtTime(glide, t + d);
@@ -112,7 +115,7 @@ var SND = (function () {
     setOn: function (v) { on = v; if (!v) { clearInterval(bgmT); bgmT = null; bgmKind = null; } },
     bgm: bgm,
     stopBgm: function () { clearInterval(bgmT); bgmT = null; bgmKind = null; bgmPaused = true; }, // 一時停止（広告・ライブ中）。refresh()で、止める前のBGMに戻る
-    recover: recover,
+    recover: recover, goBackground: goBackground,
     /* 広告やライブのあと：広告プラグインが後からWebの音声を再開するので、少し待ってから立て直す */
     refresh: function () { bgmPaused = false; setTimeout(recover, 700); },
     click: function () { tone(880, 0.06, 'square', 0.04); },
@@ -132,7 +135,7 @@ var SND = (function () {
   };
 })();
 
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
 // 画面のどこをさわっても、音声を使える状態に戻す（iPhoneは最初のタッチまで音が出ない／広告や通話のあとも止まる）
 ['touchstart', 'touchend', 'mousedown', 'click'].forEach(function (ev) { document.addEventListener(ev, function () { SND.unlock(); }, { passive: true, capture: true }); });
 

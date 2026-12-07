@@ -109,6 +109,14 @@ var Talk = (function () {
     shizuku: ['…あんた。', 'あっ。…奇遇ね。', '…また会ったわね。'],
     kotori: ['%ME%先輩っ！', '先輩、お疲れさまですっ！', 'あっ、先輩！']
   };
+  var CLOSE = {
+    hinata: ['…なんか、%ME%くんと話してると、時間があっという間だね。', 'また一緒にお話ししようね！ 約束だよ！', 'えへへ、今日は、いい日だったなぁ。'],
+    nagi: ['…悪くない時間だった。', '…また、話しかけて。…待ってる。', '…あなたといると、静かなのに、うるさくない。'],
+    mahiru: ['へへっ、なんか、元気出た！ サンキューな！', 'また付き合えよな！ 約束だぞ！', '%ME%と話すと、不思議とやる気が出るんだよな！'],
+    koharu: ['…こうやってお話しするの、やっぱり落ち着くな。', 'また、ゆっくりお話ししようね。', '%ME%くんの隣って、昔から安心するの。'],
+    shizuku: ['…か、勘違いしないで。たまたま、気が向いただけだから。', '…ま、まあ。悪くなかったわよ。', '…次も、逃げずに来なさいよ。'],
+    kotori: ['先輩とお話しすると、毎日が楽しいです！', 'また、お話ししてくださいね、先輩っ！', 'えへへ…今日のこと、日記に書いちゃいます。']
+  };
   function eligible(g, sc) {
     var lv = affLv(g); if (sc.lv && (lv < sc.lv[0] || lv > sc.lv[1])) return false;
     if (sc.mon && sc.mon.indexOf(monOf()) < 0) return false;
@@ -144,7 +152,14 @@ var Talk = (function () {
       var list = (T[g] || []).filter(function (sc) { return eligible(g, sc); });
       if (!list.length) return null;
       var seenK = S.seen || (S.seen = {}), unseen = list.filter(function (sc) { return !seenK[g + (T[g].indexOf(sc))]; });
-      var pool = unseen.length ? unseen : list; return pool[Math.floor(Math.random() * pool.length)];
+      if (!unseen.length) { // 全部見たら、その子の見た記録を（いまの条件に合う分だけ）リセットして、また最初から選べるようにする
+        list.forEach(function (sc) { delete seenK[g + (T[g].indexOf(sc))]; }); unseen = list;
+      }
+      // 直前と同じ場所の話はなるべく避け、いまの好感度の段階にぴったりの話を少し優先する（毎回おなじ印象にならないように）
+      var lastBg = S.lastTalkBg && S.lastTalkBg[g], lv = affLv(g);
+      var diff = unseen.filter(function (sc) { return sc.bg !== lastBg; }); if (diff.length) unseen = diff;
+      var fit = unseen.filter(function (sc) { return sc.lv && sc.lv[0] === lv; }); if (fit.length && Math.random() < 0.5) unseen = fit;
+      return unseen[Math.floor(Math.random() * unseen.length)];
     },
     run: async function (g) {
       if (S.mTalk[g]) { /* 同じ月に何度も話すと上がり方が小さい */ }
@@ -153,14 +168,16 @@ var Talk = (function () {
         var bgn = g === 'shizuku' ? 'street' : 'clubroom'; bg(bgn); var of = talkOutfit(bgn, {});
         var season = monthInfo(S.m).season; S.outfit[g] = of; await say(g, pick(SEAS[g][season]), 'normal'); addAff(g, BAL.talkGain / 2, false); S.mTalk[g] = (S.mTalk[g] || 0) + 1; delete S.outfit[g]; return;
       }
-      S.seen[g + T[g].indexOf(sc)] = 1;
+      S.seen[g + T[g].indexOf(sc)] = 1; (S.lastTalkBg = S.lastTalkBg || {})[g] = sc.bg;
       var bgn2 = sc.bg; bg(bgn2); var outfit = talkOutfit(bgn2, sc); UI.hide();
       await nar(Talk.sceneIntro(g, bgn2));
       S.outfit[g] = outfit;
       var first = sc.L[0].charAt(0) === 'g' && Math.random() < 0.35;
+      if (first && GREET[g]) { S.outfit[g] = outfit; await say(g, pick(GREET[g]), 'smile'); } // ときどき、あいさつから始まる
       await playLines(g, sc.L, outfit);
       var q = sc.Q, k = await choose(q.map(function (o, i) { return { t: o[0], v: i }; }));
       var pick2 = q[k]; await playLines(g, pick2[1].split('|'), outfit);
+      if (pick2[2] >= 3 && Math.random() < 0.4 && CLOSE[g]) { S.outfit[g] = outfit; await say(g, pick(CLOSE[g]), pick2[2] >= 4 ? 'shy' : 'smile'); } // 好感触のときは、ひとこと余韻が付く
       var base = BAL.talkGain; addAff(g, pick2[2] >= 4 ? base + 3 : pick2[2] >= 3 ? base + 2 : pick2[2] >= 2 ? base + 1 : pick2[2] >= 1 ? base : 0, false);
       S.mTalk[g] = (S.mTalk[g] || 0) + 1; delete S.outfit[g];
     },

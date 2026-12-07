@@ -12,8 +12,8 @@ var BAL = {
   baseRating: [1.6, 3.0, 4.6], monthGrow: 0.07, spPerRating: 500, spRatingCap: 3, // SP500で、バンド力の基準(レーティング)が+1（上限+3＝1500SP）
   gigScore: [38, 50, 60], // 対バン相手の得点の目安（学年ごとに +12）
   accW: 50, powW: 50, powFull: 163, // 得点 ＝ 演奏の正確さ(0〜1)×50 ＋ バンド力による加点(最大50)。高3の冬に1500SPで満点（バンド力163）
-  talkGain: 2,
-  giftGain: { 0: { love: 3, like: 2, normal: 1, dislike: 0 }, 1: { love: 5, like: 4, normal: 2, dislike: 0 }, 2: { love: 8, like: 6, normal: 4, dislike: 1 } } // プレゼントの値段の段階ごと
+  talkGain: 3,
+  giftGain: { 0: { love: 4, like: 3, normal: 2, dislike: 0 }, 1: { love: 6, like: 5, normal: 3, dislike: 0 }, 2: { love: 9, like: 7, normal: 5, dislike: 1 } } // プレゼントの値段の段階ごと
 };
 var SLOT_NAME = ['上旬', '中旬', '下旬'];
 function monthInfo(m) {
@@ -39,13 +39,13 @@ function addSp(n, why, quiet) {
   S.sp = Math.max(0, S.sp + n); if (n > 0) S.spEarned += n; else S.spSpent -= n;
   UI.status(); if (!quiet) { UI.toast((n > 0 ? 'SP +' + n : 'SP ' + n) + (why ? '　' + why : '') + '\nバンド力 ' + bandPower(), n > 0 ? 'gold' : ''); if (n > 0) { SND.sp(); Platform.haptic('light'); } }
 }
-/* 好感度：1ヶ月に上がる量には上限がある（話す 1.2／デート・プレゼント 1.6／高価なデート・プレゼントでさらに 1.8）。
-   好感度が高いほど上がりにくい（45以上×0.75、70以上×0.55）。kind：'talk'（既定）／'spend'（デート・プレゼント・季節イベント）／'lux'（高価なもの：spend＋lux の枠を使う）／'event'（恋愛イベント。枠なし） */
-var AFF_CAP = { t: 1.2, s: 1.6, l: 1.8 };
+/* 好感度：1ヶ月に上がる量には上限がある（話す 2.0／デート・プレゼント 2.6／高価なデート・プレゼントでさらに 3.0）。
+   好感度が高いほど上がりにくい（45以上×0.85、70以上×0.65）。kind：'talk'（既定）／'spend'（デート・プレゼント・季節イベント）／'lux'（高価なもの：spend＋lux の枠を使う）／'event'（恋愛イベント。枠なし） */
+var AFF_CAP = { t: 2.0, s: 2.6, l: 3.0 };
 function addAff(g, n, quiet, kind) {
   if (!n) return; var before = affLv(g);
   if (n > 0) {
-    var cur = S.aff[g] || 0, mult = cur >= 70 ? 0.55 : cur >= 45 ? 0.75 : 1, g2 = n * mult;
+    var cur = S.aff[g] || 0, mult = cur >= 70 ? 0.65 : cur >= 45 ? 0.85 : 1, g2 = n * mult;
     var pools = kind === 'lux' ? ['s', 'l'] : (kind === 'spend' || kind === true) ? ['s'] : kind === 'event' ? [] : ['t'];
     if (pools.length) {
       S.mAff = S.mAff || {}; var take = 0, want = g2;
@@ -415,7 +415,8 @@ async function boot() {
   $('#tCfg').onclick = function () { SND.unlock(); cfgMenu(); };
   $('#homeBtn').onclick = async function () { SND.click(); if ($('#sheet').classList.contains('on')) return; if (await UI.confirm('ホームへ戻る', 'タイトル画面に戻ります。ここまでの進み具合は保存されています（今月のはじめから再開）。', '戻る', 'やめる')) { location.reload(); } };
   $('#menuBtn').onclick = function () { SND.click(); if ($('#sheet').classList.contains('on')) return; sysMenu(); };
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { SND.recover(); UI.status(); } else save(true); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { SND.recover(); UI.status(); } else { save(true); SND.goBackground(); } });
+  window.addEventListener('pageshow', function () { SND.recover(); }); window.addEventListener('focus', function () { SND.recover(); }); window.addEventListener('pagehide', function () { SND.goBackground(); });
   window.addEventListener('pageshow', function () { SND.recover(); UI.status(); });
 }
 function onErr(e) { console.error(e); UI.toast('エラー：' + (e && e.message || e) + '\nアプリを開き直すと今月のはじめから再開できます'); window.__err = String(e && e.stack || e); }
