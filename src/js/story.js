@@ -141,7 +141,7 @@ var Story = (function () {
       bg('clubroom'); appear(['hinata', 'nagi', 'mahiru']); UI.cg('meet');
       await R(['n:放課後。軽音部の部室の扉を開けると、重なり合う楽器の音が、一気に押し寄せてきた。', 'm:…すごい。']);
       UI.cgOff();
-      await R(['hinata:smile:あっ、新入生！？ ようこそ軽音部へ！ 私は同じ1年の朝比奈ひなた。キーボードやってるよ！', 'nagi:normal:…霧島凪。ベース。', 'mahiru:laugh:桜庭まひる！ ドラム担当！ よろしくなー！', 'masato:smile:新入生か。部長の南条だ。ギターを弾くんだって？', 'm:は、はい。早川%ME%です。…ボーカルもやりたいです。', 'masato:normal:なるほど、ギターボーカルか。…あっちが顧問の篠原先生だ。', 'shino:normal:早川か。話は聞いてる。…軽音部は、年に二つの大舞台を目指す部活だ。', 'shino:normal:ひとつは、毎年8月の全国高等学校軽音楽コンテスト。もうひとつは、12月の「we are SNEAKER AGES（スニーカーエイジ）」。']);
+      await R(['hinata:smile:あっ、新入生！？ ようこそ軽音部へ！ 私は同じ1年の朝比奈ひなた。キーボードやってるよ！', 'nagi:normal:…霧島凪。ベース。', 'mahiru:laugh:桜庭まひる！ ドラム担当！ よろしくなー！', 'masato:smile:新入生か。部長の南条だ。ギターを弾くんだって？', 'm:は、はい。%FAM%%ME%です。…ボーカルもやりたいです。', 'masato:normal:なるほど、ギターボーカルか。…あっちが顧問の篠原先生だ。', 'shino:normal:%FAM%か。話は聞いてる。…軽音部は、年に二つの大舞台を目指す部活だ。', 'shino:normal:ひとつは、毎年8月の全国高等学校軽音楽コンテスト。もうひとつは、12月の「we are SNEAKER AGES（スニーカーエイジ）」。']);
       await R(['shino:normal:スニーカーエイジは、1校1バンドの代表しか出られない。部内の選考を勝ち抜いて、地区大会を越えて、全国の頂点を目指す。', 'm:…全国の頂点。', 'masato:smile:俺たち3年は今年が最後だ。Starlight Crewで、頂点を狙う。', 'masato:normal:お前の番は、3年になった12月だ。それまでに、最高のバンドを作れ。', 'm:…はい。3年の12月、スニーカーエイジの頂点に立ちます。', 'hinata:laugh:わあ、宣言した！ かっこいい！', 'nagi:normal:…口だけじゃなければ、ね。', 'mahiru:laugh:ははっ、おもしろくなってきた！']);
       await R(['shino:normal:まずは入部テストだ。一曲、全力で弾いてみろ。…「春風ディストーション」。', 'n:ここで操作を説明します。曲に合わせて、下から上がってくるバーが、画面下の丸いターゲットに重なった瞬間に、画面をタップしてください。', 'n:リズムに乗るほど観客が盛り上がり、ライブの映像も切り替わります。']);
       var r = await playLive({ title: '入部テスト', songs: ['haru'], bg: 'clubroom', girl: null });
@@ -157,7 +157,7 @@ var Story = (function () {
   M[1] = { // 5月：バンド結成（ベース・ドラムを選ぶ）
     start: async function () {
       bg('clubroom'); UI.hide();
-      await R(['n:5月。連休が明けて、部室にもすっかり慣れてきた。', 'shino:normal:早川。そろそろ、バンドを組む時期だ。', 'shino:normal:ギターとボーカルだけでは舞台に立てない。部の仲間から、ベースとドラムを選べ。', 'm:…俺が、選ぶんですか。', 'shino:normal:お前のバンドだ。お前が決める。気に入るまで、じっくり聴け。']);
+      await R(['n:5月。連休が明けて、部室にもすっかり慣れてきた。', 'shino:normal:%FAM%。そろそろ、バンドを組む時期だ。', 'shino:normal:ギターとボーカルだけでは舞台に立てない。部の仲間から、ベースとドラムを選べ。', 'm:…俺が、選ぶんですか。', 'shino:normal:お前のバンドだ。お前が決める。気に入るまで、じっくり聴け。']);
       // ベース
       await R(['n:まず、ベース候補の3人に、一曲ずつ弾いてもらった。', 'nagi:normal:…霧島凪。ジャンルは、洋楽ロック中心。', 'n:凪のベースは、低く太く、床まで震えさせるような音だった。', 'ren:normal:黒瀬蓮。…俺は堅実に支える。…前には出ない。', 'n:蓮のベースは、正確で、メトロノームのようにブレがなかった。', 'daiki:laugh:白井大輝！ 盛り上げ担当のベースだぜ！ よろしくな！', 'n:大輝のベースは、ノリがよく、聴いている人の体を勝手に揺らす。']);
       var b = await choose([{ t: '凪', s: '洋楽ロック好きのクールなベーシスト（同級生・女子）', v: 'nagi' }, { t: '蓮', s: '正確無比で堅実なリズム隊（同級生・男子）', v: 'ren' }, { t: '大輝', s: 'ノリで観客を揺らす盛り上げ役（同級生・男子）', v: 'daiki' }]);
@@ -190,7 +190,7 @@ var Story = (function () {
     end: async function () {
       bg('livehouse_out'); appear(['shizuku']); UI.hide();
       await R(['n:ある雨上がりの夜。スタジオ帰りに、街のライブハウスの前を通りかかった。', 'm:…中から、すごい声が聞こえる。', 'n:ドアの隙間から、鋭く、透き通ったハイトーンが響いていた。', 'm:これが、高校生の声…？']);
-      await R(['shizuku:angry:あっ…ちょっと！ そこ、通れないんだけど！', 'm:あ、すみません！', 'shizuku:normal:…あんた、星ヶ丘の制服ね。…軽音部？', 'm:そうだけど、どうして。', 'shizuku:normal:パンフに載ってた。「STAR HILLS」…今月のコンテストの予選、出るでしょ。', 'shizuku:normal:私は鳳凰学園 Phoenix Rageのボーカル、氷室雫。…あんたたちに負ける気は、ないから。', 'm:…俺は、早川%ME%。こっちこそ。', 'shizuku:shy:…へえ。顔つきは、悪くないじゃない。…ま、せいぜい頑張ることね。', 'n:去っていく雫の背中を見ながら、胸の奥が熱くなった。', 'm:…あいつ、本気だ。俺も、負けてられない。']);
+      await R(['shizuku:angry:あっ…ちょっと！ そこ、通れないんだけど！', 'm:あ、すみません！', 'shizuku:normal:…あんた、星ヶ丘の制服ね。…軽音部？', 'm:そうだけど、どうして。', 'shizuku:normal:パンフに載ってた。「STAR HILLS」…来月のコンテストの予選、出るでしょ。', 'shizuku:normal:私は鳳凰学園 Phoenix Rageのボーカル、氷室雫。…あんたたちに負ける気は、ないから。', 'm:…俺は、%FAM%%ME%。こっちこそ。', 'shizuku:shy:…へえ。顔つきは、悪くないじゃない。…ま、せいぜい頑張ることね。', 'n:去っていく雫の背中を見ながら、胸の奥が熱くなった。', 'm:…あいつ、本気だ。俺も、負けてられない。']);
     }
   };
   M[3] = { // 7月：全国高等学校軽音楽コンテスト 地区予選、海
@@ -226,7 +226,7 @@ var Story = (function () {
     start: async function () { await Events.partnerEvent('xmas'); },
     end: async function () {
       bg('final'); UI.hide(); var g = favGirl(); await R(['n:12月下旬。全国高校軽音楽部大会「we are SNEAKER AGES」全国大会。会場の大ホールは、満員の観客で埋まっていた。', 'm:…これが、頂点の舞台か。']);
-      if (g) { var of = 'casual'; if ([12, 1, 2].indexOf(monOf()) >= 0) of = 'winter'; S.outfit[g] = of; await say(g, pick(['すごい熱気…。%ME%くんも、来年、ここに立つんだね。', '…鳥肌が止まらないね。']), 'surprise'); await me('…ああ。必ず。'); delete S.outfit[g]; }
+      if (g) { var of = 'casual'; if ([12, 1, 2].indexOf(monOf()) >= 0) of = 'winter'; S.outfit[g] = of; var WL = { hinata: 'すごい熱気…。%ME%くんも、来年、ここに立つんだね。', nagi: '…すごい。…あなたも、来年、ここに立つ。…そうでしょう。', mahiru: 'うおお、すげえ熱気！ %ME%、来年はここに立とうぜ！', koharu: 'すごい熱気…。%ME%くんも、来年、ここに立とうね。', shizuku: '…ふん。来年ここに立つのは、私たちよ。…あんたも、来なさいよね。', kotori: 'ふわあ…！ 先輩も、いつかここに立つんですよね！' }; await say(g, Math.random() < 0.5 ? WL[g] || '…鳥肌が止まらないね。' : g === 'kotori' ? '鳥肌が止まらないです…！' : g === 'mahiru' ? '…鳥肌、止まんねえ。' : g === 'shizuku' ? '…鳥肌が立つわね。' : '…鳥肌が止まらないね。', 'surprise'); await me('…ああ。必ず。'); delete S.outfit[g]; }
       await R(['n:Starlight Crewの出番。南条部長のギターが、会場を突き抜けた。', 'm:先輩…！', 'n:結果は、全国で堂々の4位。入賞。優勝は、大阪の「グランドクロス」だった。', 'masato:normal:…負けたよ。でも、悔いはない。', 'masato:smile:来年は、お前たちが、俺たちの先に行け。', 'm:…はい。必ず、頂点に立ちます。']);
     }
   };
@@ -235,7 +235,7 @@ var Story = (function () {
   M[11] = {
     start: async function () { bg('clubroom'); UI.hide(); await R(['n:3月。春の気配が近づいている。', 'masato:normal:俺たち3年の卒業も、もうすぐだ。…最後のライブ、来てくれるか？', 'm:もちろんです。']); },
     end: async function () {
-      bg('schoolfes'); UI.hide(); await R(['n:3年生を送る会。体育館のステージで、Starlight Crewが最後の演奏を披露した。', 'masato:smile:今日で、星ヶ丘の軽音部は、お前たちに託す。', 'masato:normal:早川。…来年のスニーカーエイジ、必ず頂点を取れ。', 'm:…はい。約束します。', 'n:先輩たちが去った体育館に、拍手の余韻が長く残った。', 'shino:normal:来年度のバンドの方向性、いまから考えておけよ。']);
+      bg('schoolfes'); UI.hide(); await R(['n:3年生を送る会。体育館のステージで、Starlight Crewが最後の演奏を披露した。', 'masato:smile:今日で、星ヶ丘の軽音部は、お前たちに託す。', 'masato:normal:%FAM%。…来年のスニーカーエイジ、必ず頂点を取れ。', 'm:…はい。約束します。', 'n:先輩たちが去った体育館に、拍手の余韻が長く残った。', 'shino:normal:来年度のバンドの方向性、いまから考えておけよ。']);
       await Events.heartCheck();
     }
   };
@@ -397,7 +397,7 @@ var Story = (function () {
     await Events.heartCheck();
   }
   async function saVideo() {
-    bg('hall'); UI.hide(); await R(['n:スニーカーエイジ 動画予選。部室で一発撮りの演奏動画を提出する。', 'koharu:normal:…カメラ、回すよ。いつでもいいよ。']);
+    bg('clubroom'); UI.hide(); await R(['n:スニーカーエイジ 動画予選。部室で一発撮りの演奏動画を提出する。', 'koharu:normal:…カメラ、回すよ。いつでもいいよ。']);
     var sid = await chooseSong('🎵 動画予選の曲', '予選用に撮影する曲を選んでください。');
     var r = await playLive({ title: 'スニーカーエイジ 動画予選', songs: [sid], bg: 'clubroom' }); bg('clubroom'); UI.hide();
     var vidNeed = 56 + yearOf() * 3, pass = r.score >= vidNeed; S.flags.saVid = pass ? 1 : 0;
@@ -453,7 +453,7 @@ var Story = (function () {
     }
     list.push({ m: 17, name: 'スニーカーエイジ 校内選考', when: '9月末' }); list.push({ m: 19, name: 'スニーカーエイジ 地区大会', when: '11月末' }); list.push({ m: 20, name: 'スニーカーエイジ 全国大会', when: '12月末' });
     list.push({ m: 29, name: 'スニーカーエイジ 校内選考', when: '9月末' }); list.push({ m: 30, name: 'スニーカーエイジ 動画予選', when: '10月末' }); list.push({ m: 31, name: 'スニーカーエイジ 地区大会', when: '11月末' }); list.push({ m: 32, name: 'we are SNEAKER AGES 全国大会（最終目標）', when: '12月末' });
-    list = list.filter(function (x) { return x.m >= m; }).sort(function (a, b) { return a.m - b.m; }); return list[0] || null;
+    var F = (S && S.flags) || {}; list = list.filter(function (x) { var yy = Math.floor(x.m / 12); if (x.m === yy * 12 + 4 && F['kcNat' + yy] === 0) return false; if ((x.m === 19 || x.m === 20) && F.saRepY2 === 0) return false; if (x.m === 20 && F.saNat1 === 0) return false; if (x.m >= 30 && F.saRep === 0) return false; if (x.m >= 31 && F.saVid === 0) return false; if (x.m === 32 && F.saNat2 === 0) return false; return true; }); list = list.filter(function (x) { return x.m >= m; }).sort(function (a, b) { return a.m - b.m; }); return list[0] || null;
   }
   /* ---------- 卒業式・告白・エンディング ---------- */
   /* 告白が成功したあとのキスのシーン（ほっぺにそっと。かわいらしく健全な表現） */
@@ -472,6 +472,14 @@ var Story = (function () {
     SND.heart(); await UI.kiss(g); await R([L[1], 'n:そっと頬に触れた唇は、桜の花びらみたいにやわらかかった。', L[2]]);
     UI.kissOff(); UI.cgOff();
   }
+  var CF = { // 告白・エンディングのせりふ（ヒロインごとの口調）
+    hinata: { place: 'n:校舎裏の桜の木の下に、ひなたを呼び出した。', call: 'hinata:shy:…どうしたの？ こんなところに呼び出して。', yes: 'hinata:smile:…私も。ずっと、ずっと、好きだったよ。', no: 'hinata:sad:…ごめんね。…気持ちは、すごくうれしい。でも、…まだ、答えられないの。', epi: 'hinata:smile:%ME%くん。…今日も、最高の歌、聴かせてね。' },
+    nagi: { place: 'n:校舎裏の桜の木の下に、凪を呼び出した。', call: 'nagi:normal:…話って、なに。', yes: 'nagi:shy:…私も。…ずっと、あなたの音が、好きだった。…あなたのことも。', no: 'nagi:sad:…ごめんなさい。…まだ、自分の気持ちが、わからない。', epi: 'nagi:smile:…今日も、隣で鳴らす。…あなたの歌、聴かせて。' },
+    mahiru: { place: 'n:校舎裏の桜の木の下に、まひるを呼び出した。', call: 'mahiru:normal:お、%ME%。どうしたんだよ、こんなとこに呼び出して。', yes: 'mahiru:shy:…あたしも。…ずっと、%ME%のことが好きだった！', no: 'mahiru:sad:…ごめん。…うれしいけど、まだ、答えが出せねえんだ。', epi: 'mahiru:smile:%ME%！ 今日も最高の歌、ぶちかまそうぜ！' },
+    koharu: { place: 'n:校舎裏の桜の木の下に、こはるを呼び出した。', call: 'koharu:shy:…%ME%くん？ どうしたの、こんなところに呼び出して。', yes: 'koharu:smile:…私も。小さいころから、ずっと、ずっと、好きだった。', no: 'koharu:sad:…ごめんね。…うれしいよ。でも、…まだ、幼なじみのままでいさせて。', epi: 'koharu:smile:%ME%くん。…今日も、最高の歌、聴かせてね。' },
+    shizuku: { place: 'n:卒業式のあと、校門の外の桜並木に、雫を呼び出した。', call: 'shizuku:normal:…なによ。わざわざ呼び出して。…卒業おめでとう、くらいは言ってあげるけど。', yes: 'shizuku:shy:…ば、ばか。…私も、よ。…ずっと、あんたのことばっかり、考えてた。', no: 'shizuku:sad:…ごめん。…あんたとは、まだ、ライバルでいたいの。', epi: 'shizuku:smile:…今日も、私より目立ったら、許さないから。…最高の歌、聴かせなさいよね。' },
+    kotori: { place: 'n:校舎裏の桜の木の下に、ことりを呼び出した。', call: 'kotori:shy:せ、先輩？ どうしたんですか、こんなところに…。', yes: 'kotori:smile:…私も。…初めて会った日から、ずっと、ずっと、先輩が好きでした！', no: 'kotori:sad:…ごめんなさい、先輩。…うれしいです。でも、まだ、答えられません…。', epi: 'kotori:smile:先輩！ 今日も、最高の歌、聴かせてくださいね！' }
+  };
   var CONFESS_SURE = 70, CONFESS_MIN = 42; // 告白：好感度70以上なら必ず成功。42〜69は確率（40%〜）で成功
   async function ending() {
     bg('sakura'); UI.hide(); S.outfit = {};
@@ -484,9 +492,9 @@ var Story = (function () {
       var g = await choose(opts);
       if (g !== 'none') {
         S.outfit[g] = 'uniform'; var a = S.aff[g] || 0, ok = a >= CONFESS_SURE || (a >= CONFESS_MIN && Math.random() < 0.4 + (a - CONFESS_MIN) * 0.0215);
-        await R(['n:校舎裏の桜の木の下に、' + CH[g].name + 'を呼び出した。', g + ':shy:…どうしたの？ こんなところに呼び出して。', 'm:…ずっと、言いたかったことがあるんだ。', 'm:' + CH[g].name + '。…俺は、' + CH[g].name + 'のことが、好きだ。']);
-        if (ok) { S.gf = g; heard = g; UI.cg('confess_' + g); await R([g + ':shy:…', g + ':smile:…私も。ずっと、ずっと、好きだった。', 'n:桜の花びらが、ふたりの周りに舞い落ちた。']); await wait(window.__auto ? 0 : 600); UI.cgOff(); SND.heart(); await kissScene(g); }
-        else { S.confessFail[g] = 1; await R([g + ':sad:…ごめんなさい。…気持ちは、すごくうれしい。でも、…まだ、答えられない。', 'm:…そうか。伝えられただけで、よかった。', 'n:桜の花びらが、静かに、ふたりの足元に降り積もった。']); }
+        await R([CF[g].place, CF[g].call, 'm:…ずっと、言いたかったことがあるんだ。', 'm:' + CH[g].name + '。…俺は、' + CH[g].name + 'のことが、好きだ。']);
+        if (ok) { S.gf = g; heard = g; UI.cg('confess_' + g); await R([g + ':shy:…', CF[g].yes, 'n:桜の花びらが、ふたりの周りに舞い落ちた。']); await wait(window.__auto ? 0 : 600); UI.cgOff(); SND.heart(); await kissScene(g); }
+        else { S.confessFail[g] = 1; await R([CF[g].no, 'm:…そうか。伝えられただけで、よかった。', 'n:桜の花びらが、静かに、ふたりの足元に降り積もった。']); }
         delete S.outfit[g];
       } else await R(['m:…伝えなくても、いい。…この3年間は、ずっと、宝物だ。']);
     }
@@ -495,7 +503,7 @@ var Story = (function () {
     await wait(window.__auto ? 0 : 400);
     if (wonG) {
       UI.cg('end_' + S.gf); var g2 = S.gf, nm = CH[g2].name;
-      await R(['n:卒業から数年後。大きなホールのステージの袖で、' + nm + 'が、そっと言った。', g2 + ':smile:%ME%くん。…今日も、最高の歌、聴かせてね。', 'm:ああ。…ずっと、そばで聴いていてくれ。']);
+      await R(['n:卒業から数年後。大きなホールのステージの袖で、' + nm + 'が、そっと言った。', CF[g2].epi, 'm:ああ。…ずっと、そばで聴いていてくれ。']);
       if (champ) await R(['n:高3の冬、スニーカーエイジの頂点に立った日のことを、ふたりは今でも、鮮明に覚えている。']);
       else await R(['n:頂点には届かなかったけれど、ふたりで積み上げた毎日が、何よりの宝物になった。']);
       UI.cgOff();

@@ -98,7 +98,14 @@ function bg(n) { UI.bg(n); }
 function show(id, e, o) { UI.show(id, e, o); }
 function hide() { UI.hide(); }
 function nameTok(t) { return String(t).replace(/%ME%/g, S ? S.first : '奏太').replace(/%FAM%/g, S ? S.fam : '早川'); }
-function curOutfit(who) { var forced = S && S.outfit && S.outfit[who]; var mon = S ? monOf() : 4; return outfitFor(UI.bgName(), mon, forced); }
+function curOutfit(who) {
+  var forced = S && S.outfit && S.outfit[who]; var mon = S ? monOf() : 4, bgn = UI.bgName(), o = outfitFor(bgn, mon, forced);
+  if (o === 'stage' && !forced && GIRLS.indexOf(who) >= 0) { // ステージ衣装は、その場で演奏する子だけ（ほかの子は客席の服）
+    var plays = inBand(who) || (who === 'shizuku' && bgn !== 'schoolfes') || (who === 'hinata' && (bgn === 'schoolfes' || bgn === 'hall'));
+    if (!plays) o = who === 'shizuku' ? outfitFor('street', mon) : 'uniform';
+  }
+  return o;
+}
 function say(who, t, e) {
   t = nameTok(t);
   if (who !== 'me' && who !== 'n' && CH[who] && !CH[who].male && GIRLS.indexOf(who) < 0) UI.hide();

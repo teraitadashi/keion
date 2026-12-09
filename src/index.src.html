@@ -94,7 +94,7 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none;cursor:pointe
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff9cc0,#ff4d88)}
 .stat{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px;margin:8px 0}
 .stat span{color:var(--sub)}
-#toast{position:absolute;left:50%;top:calc(var(--sat) + 60px);transform:translate(-50%,-10px);z-index:90;background:rgba(10,16,44,.95);border:1px solid var(--line);padding:9px 14px;border-radius:14px;font-size:13.5px;font-weight:800;opacity:0;transition:.25s;pointer-events:none;max-width:calc(100vw - 32px);text-align:center;line-height:1.5}
+#toast{position:absolute;left:50%;top:calc(var(--sat) + 60px);transform:translate(-50%,-10px);z-index:90;background:rgba(10,16,44,.95);border:1px solid var(--line);padding:9px 14px;border-radius:14px;font-size:13.5px;font-weight:800;opacity:0;transition:.25s;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.5}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast.gold{border-color:var(--gold);color:#ffe7a0}
 #title{position:absolute;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:20px 16px calc(var(--sab) + 26px);background:linear-gradient(180deg,rgba(10,5,24,.05) 0,rgba(10,5,24,.1) 40%,rgba(10,5,24,.85) 75%,rgba(10,5,24,.96))}
