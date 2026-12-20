@@ -35,6 +35,8 @@ function liveAssist() { return clamp((bandPower() - 30) / 120, 0, 1); }
 function powerPart() { return BAL.powW * clamp((bandPower() - 24) / (BAL.powFull - 24), 0, 1); }
 /* 買ったギター（円・SPどちらでも）を使うと、ライブの得点に少し上乗せ（GUITARS[k].bonus） */
 function gtrBonus() { try { var k = CFG.guitar; return (k && k !== 'strat' && GUITARS[k] && Store.hasGuitar(k)) ? (GUITARS[k].bonus || 0) : 0; } catch (e) { return 0; } }
+/* 課金したことがあるか（広告削除・SP補充・円でのギター購入のどれか） */
+function isPayer() { try { return Store.hasFull() || Store.guitarCount() > 0 || !!(S && (S.paidSp > 0 || S.buys > 0)); } catch (e) { return false; } }
 function liveScore(acc, aborted) { return Math.min(100, Math.round(acc * BAL.accW + (aborted ? 0 : powerPart() + gtrBonus()))); }
 
 function addSp(n, why, quiet) {

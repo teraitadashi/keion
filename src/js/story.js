@@ -26,6 +26,7 @@ var Story = (function () {
     await Events.bandSay('start');
     var r = await playLive({ title: o.title, songs: songs, bg: o.bg });
     var f = fieldOf(o.field, o.size || 8), board = f.map(function (b) { var key = b.key, sc = key ? rivalScore(key, y, o.boost) : Math.round(16 + rnd(0, 24) + y * 15 + (o.boost || 0) * 0.5); return { name: b.name, school: b.school, s: sc, me: false }; });
+    if (o.beatKey) { board.forEach(function (x) { if (x.name === RIVALS[o.beatKey].name) x.s = Math.max(x.s, Math.min(100, r.score + 1 + Math.floor(Math.random() * 3))); }); } // 無課金のときは、この相手が必ず1点以上上回る
     board.push({ name: bandName(), school: SCHOOL.name, s: r.score, me: true });
     board.sort(function (a, b) { return b.s - a.s || (a.me ? 1 : -1); });
     var rank = board.findIndex(function (x) { return x.me; }) + 1, pass = rank <= o.passRank;
@@ -433,7 +434,7 @@ var Story = (function () {
     await R(['n:リハーサルのステージ袖。バンドの三人で、円陣を組んだ。', 'm:…ここまで来られたのは、みんなのおかげだ。', S.bass + ':' + (S.bass === 'nagi' ? 'normal:…ここまで来たら、悔いなく鳴らし切ろう。' : S.bass === 'ren' ? 'normal:…最後まで、支える。' : 'laugh:思いっきり楽しもうぜ！'), S.drum + ':' + (S.drum === 'mahiru' ? 'laugh:全力でドラム、叩き切る！' : S.drum === 'go' ? 'laugh:ガハハ！ 最高の音を出すぞ！' : 'smile:僕のリズムで、会場を揺らすよ。')]);
     var g = favGirl(); if (g) { var cur = S.outfit[g]; await nar('客席では、' + CH[g].name + 'が、手作りのうちわを掲げて待っている。'); }
     var songs = y === 2 ? ['last', 'mirai'] : ['last'];
-    var r = await contest({ title: 'we are SNEAKER AGES 全国大会', bg: 'final', songs: songs, field: ['grand', 'zenith', 'oni', 'phoenix', 'lunar', 'sunset', 'nanamachi', 'kamiya', 'milky'], size: 20, passRank: 3, passText: '入賞', boost: y === 2 ? 3 : 15 }); // 高3は100円課金（SP+1500）＋腕前85%なら必ず勝てる強さ、高2は課金や高い腕前でやっと届く強さ
+    var r = await contest({ title: 'we are SNEAKER AGES 全国大会', bg: 'final', songs: songs, field: ['grand', 'zenith', 'oni', 'phoenix', 'lunar', 'sunset', 'nanamachi', 'kamiya', 'milky'], size: 20, passRank: 3, passText: '入賞', boost: y === 2 ? 3 : 15, beatKey: (y === 2 && !isPayer()) ? 'zenith' : null }); // 高3の決勝：無課金は準優勝まで（課金・円でギター購入済みなら優勝できる） // 高3は100円課金（SP+1500）＋腕前85%なら必ず勝てる強さ、高2は課金や高い腕前でやっと届く強さ
     var label = r.rank === 1 ? 'グランプリ' : r.rank === 2 ? '準グランプリ' : r.rank <= 5 ? '入賞' : '出場';
     S.res.sa = label + '（' + r.rank + '位）'; S.flags.saChampion = r.rank === 1 ? 1 : 0;
     if (y === 1) { S.res.saY2 = S.res.sa; S.flags.saChampY2 = r.rank === 1 ? 1 : 0; S.flags.saChampion = 0; }
