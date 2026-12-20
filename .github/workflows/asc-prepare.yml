@@ -26,5 +26,6 @@ jobs:
       - run: pip install pyjwt cryptography
       - name: 更新版（新しいバージョン・掲載文・更新内容）を用意（反映するときだけ）
         if: ${{ inputs.apply == 'true' || contains(github.event.head_commit.message, '[asc-prepare-apply]') }}
+        continue-on-error: true
         run: python3 tools/asc/asc.py update --apply
       - run: python3 tools/asc/asc.py prepare ${{ (inputs.apply == 'true' || contains(github.event.head_commit.message, '[asc-prepare-apply]')) && '--apply' || '' }} ${{ inputs.replace_screenshots == 'true' && '--replace-screenshots' || '' }}
