@@ -33,7 +33,9 @@ function bandPower(sp) { return Math.round(homeRating(sp) * 20); }
 function liveAssist() { return clamp((bandPower() - 30) / 120, 0, 1); }
 /* ライブの得点（0〜100）。正確さだけでなく、バンド力（学年の地力＋SP）が加わる。途中でやめたときは加点なし */
 function powerPart() { return BAL.powW * clamp((bandPower() - 24) / (BAL.powFull - 24), 0, 1); }
-function liveScore(acc, aborted) { return Math.min(100, Math.round(acc * BAL.accW + (aborted ? 0 : powerPart()))); }
+/* 買ったギター（円・SPどちらでも）を使うと、ライブの得点に少し上乗せ（GUITARS[k].bonus） */
+function gtrBonus() { try { var k = CFG.guitar; return (k && k !== 'strat' && GUITARS[k] && Store.hasGuitar(k)) ? (GUITARS[k].bonus || 0) : 0; } catch (e) { return 0; } }
+function liveScore(acc, aborted) { return Math.min(100, Math.round(acc * BAL.accW + (aborted ? 0 : powerPart() + gtrBonus()))); }
 
 function addSp(n, why, quiet) {
   n = Math.round(n); if (!n) return;
@@ -337,13 +339,13 @@ function guitarCard(k) { // 1本ぶんを1つのカード（イラスト・名�
   var g = GUITARS[k], perm = Store.hasGuitarPerm(k), sp = !!(S && S.gtrSp && S.gtrSp[k]), own = perm || sp, sel = CFG.guitar === k;
   var act = own ? (sel ? '✔ 使用中' : '使う') : '購入 ▶';
   var info = own ? (perm ? '所有済み（ずっと使える）' : 'SPで購入済み（このストーリーのみ）') : '<b>' + g.sp + ' SP</b>（このストーリーのみ）／<b>' + Store.price(g.pid, g.yen) + '</b>（ずっと）';
-  return { id: k, into: '#gtrList', cls: 'gtrcard' + (sel ? ' sel' : own ? '' : ' buy'), html: '<span class="gtrsvg">' + guitarSvg(k) + '</span><span class="t"><b>' + g.name + '</b><small>' + g.desc + '</small><small class="gp">' + info + '</small></span><span class="gact">' + act + '</span>' };
+  return { id: k, into: '#gtrList', cls: 'gtrcard' + (sel ? ' sel' : own ? '' : ' buy'), html: '<span class="gtrsvg">' + guitarSvg(k) + '</span><span class="t"><b>' + g.name + '</b><small>' + g.desc + (g.bonus ? '　<b>ライブの得点 +' + g.bonus + '</b>' : '') + '</small><small class="gp">' + info + '</small></span><span class="gact">' + act + '</span>' };
 }
 async function guitarMenu() {
   while (true) {
     if (S) S.gtrSp = S.gtrSp || {};
     var btns = GUITAR_IDS.map(guitarCard); btns.push({ id: 'restore', t: '購入を復元', cls: 'c' }); btns.push({ id: 'back', t: 'もどる', cls: 'c' });
-    var r = await UI.sheet('<h2>🎸 ギター</h2><div class="sub">使うギターで、ライブ中の主人公の姿が変わります。<br>・円で買う：新しく物語を始めても、ずっと使えます。<br>・SPで買う：いまの物語のあいだだけ使えます（次の物語には持ち越せません）。' + (S ? '　いまのSP <b>' + S.sp + '</b>' : '') + '</div><div class="gl gtrlist" id="gtrList"></div>', btns);
+    var r = await UI.sheet('<h2>🎸 ギター</h2><div class="sub">使うギターで、ライブ中の主人公の姿が変わり、ライブの得点も少し上がります。<br>・円で買う：新しく物語を始めても、ずっと使えます。<br>・SPで買う：いまの物語のあいだだけ使えます（次の物語には持ち越せません）。' + (S ? '　いまのSP <b>' + S.sp + '</b>' : '') + '</div><div class="gl gtrlist" id="gtrList"></div>', btns);
     if (r === 'back') return;
     if (r === 'restore') { var rs = await Store.restore(); UI.toast(rs.ok ? '購入を復元しました（円で買ったギター ' + (Store.guitarCount() + 1) + '本）' : rs.msg); continue; }
     if (Store.hasGuitar(r)) { CFG.guitar = r; saveCfg(); UI.toast(GUITARS[r].name + 'に持ち替えた'); continue; }

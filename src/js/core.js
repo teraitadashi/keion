@@ -149,14 +149,14 @@ function saveCfg() { Platform.set(CFG_KEY, JSON.stringify(CFG)); }
 /* ===== アプリ内課金：広告削除＋特典（買い切り）／スキルポイント（消耗型） =====
    iPhoneアプリ版は App Store(StoreKit)。Web版は動作確認用の疑似購入。 */
 var IAP_PREFIX = 'jp.teraitadashi.keionstory.';
-var IAP_FULL = IAP_PREFIX + 'fullgame', IAP_FULL_YEN = 100, FULL_BONUS_SP = 300;
+var IAP_FULL = IAP_PREFIX + 'fullgame', IAP_FULL_YEN = 100, FULL_BONUS_SP = 750;
 var IAP_SP = IAP_PREFIX + 'sp500', IAP_SP_YEN = 100, IAP_SP_AMOUNT = 1500; // 100円で+1500SP＝バンド力の上限まで一気に届く（腕前85%なら高3の全国大会で必ず優勝できる量）
 /* ギター（買い切り・各100円。またはSPで購入＝そのストーリーの間だけ使える）。円での購入は端末のApp Store購入履歴で管理し、ストーリーをやり直しても所有は消えない。SPで買った分はセーブデータ(S.gtrSp)に入り、新しいストーリーには持ち越せない */
 var GUITARS = {
   strat: { name: 'ストラトキャスター', short: 'ストラト', yen: 0, pid: null, desc: 'ダブルカッタウェイの定番モデル。明るく抜けるクリアな音。（最初から使えます）', color: '#e8a33a' },
-  tele: { name: 'テレキャスター', short: 'テレキャス', yen: 100, sp: 1500, pid: IAP_PREFIX + 'gtr_tele', desc: 'シンプルなシングルカッタウェイ。歯切れのいいカッティングが得意。', color: '#e9d08a' },
-  lespaul: { name: 'レスポール', short: 'レスポール', yen: 100, sp: 1500, pid: IAP_PREFIX + 'gtr_lespaul', desc: '重厚で太いサウンドの王道ハードロックモデル。', color: '#a8261c' },
-  mockingbird: { name: 'モッキンバード', short: 'モッキンバード', yen: 100, sp: 1500, pid: IAP_PREFIX + 'gtr_mockingbird', desc: '鋭く尖った個性派ボディ。ステージで一番目立つ一本。', color: '#f2f2f2' }
+  tele: { name: 'テレキャスター', short: 'テレキャス', yen: 100, sp: 1500, bonus: 3, pid: IAP_PREFIX + 'gtr_tele', desc: 'シンプルなシングルカッタウェイ。歯切れのいいカッティングが得意。', color: '#e9d08a' },
+  lespaul: { name: 'レスポール', short: 'レスポール', yen: 100, sp: 1500, bonus: 3, pid: IAP_PREFIX + 'gtr_lespaul', desc: '重厚で太いサウンドの王道ハードロックモデル。', color: '#a8261c' },
+  mockingbird: { name: 'モッキンバード', short: 'モッキンバード', yen: 100, sp: 1500, bonus: 3, pid: IAP_PREFIX + 'gtr_mockingbird', desc: '鋭く尖った個性派ボディ。ステージで一番目立つ一本。', color: '#f2f2f2' }
 };
 var GUITAR_IDS = ['strat', 'tele', 'lespaul', 'mockingbird'];
 var Store = (function () {
