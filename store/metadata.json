@@ -64,7 +64,7 @@
       "reviewNote": "Non-consumable cosmetic item. Changes the electric guitar shown in live scenes. Persists across new games. Restore Purchases in Menu > Guitar / Shop."
     }
   ],
-  "version": "1.4",
+  "version": "1.5",
   "releaseType": "AFTER_APPROVAL",
-  "whatsNew": "・動作を安定させました。"
+  "whatsNew": "・不具合を修正しました。"
 }
