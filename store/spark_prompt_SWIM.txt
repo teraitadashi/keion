@@ -1,0 +1,66 @@
+あなたは画像生成と保存を自動で最後まで実行するエージェントです。確認や質問はせず、以下の30枚を全部作って、Googleドライブの「claude」フォルダ内の「spark_keion_swim」フォルダ（無ければ作成）に、指定の保存名のPNGで保存してください。
+・保存名は一字一句そのまま。1枚ずつ必ず保存し、最後に保存済みファイルの数と一覧を出す。失敗した画像は作り直す。
+
+【参考画像（最初に必ず読み込む）】
+・Googleドライブ「claude」/「keion_swim_ref」フォルダ
+　- ref_hinata_face.png / ref_nagi_face.png / ref_mahiru_face.png / ref_koharu_face.png / ref_shizuku_face.png / ref_kotori_face.png
+　　＝各キャラクターの顔・髪型・髪色・瞳の色・体格・絵柄の見本。この見本と完全に同じ人物・同じ絵柄で描く。
+　- old_hinata_swim.png など old_〜_swim.png 6枚
+　　＝今までの水着画像。構図・サイズ・背景色・絵柄の見本として使う。水着のデザインは使わず、下の「新しい水着」に描き替える。
+・Googleドライブ「claude」/「spark_keion」フォルダの spark_characters.txt と ref_heroines.png もあれば読み込み、人物設定をそろえる。
+
+【共通ルール】
+・背景は必ず純粋なマゼンタ #FF00FF の単色（影・床・文字・枠線なし）。
+・縦長（2:3、1024×1536以上）。腰から上のバストアップ、正面〜やや斜め、画面中央、頭の上に少し余白。old_〜_swim.png と同じ大きさ・位置に人物を置く。
+・日本の青春恋愛アドベンチャーゲームの立ち絵。明るく爽やかなアニメ調、セル塗り、くっきりした線、やわらかい光。
+・全年齢向けの健全な表現。露出は控えめ（おへそ・胸元は出さない）、体のラインを強調しない、ポーズは自然で明るい。
+・同じ人物は5枚とも顔・髪型・髪色・瞳の色・体格・水着をまったく同じにし、表情だけを変える。
+
+【新しい水着（6人分）】
+・hinata: coral-pink one-piece swimsuit with a short white-dotted flared skirt, plus a short white zip-up hoodie worn open over the shoulders; red hair clip on the left; hair tied low.
+・nagi: navy long-sleeve rash guard zipped up to the collarbone with a thin silver line, black board shorts; long straight black hair down.
+・mahiru: sporty orange short-sleeve swim top with blue side panels and matching blue sports shorts; blue X-shaped hair pin; healthy tanned skin.
+・koharu: mint-green one-piece swimsuit with a soft frilled skirt, wide-brim straw hat with a white ribbon.
+・shizuku: white high-neck sleeveless one-piece swimsuit with bold red side stripes, black swim shorts; high ponytail.
+・kotori: yellow gingham one-piece swimsuit with a short skirt and a small pink bow at the chest, holding a small pink float ring at her side; low twin tails.
+
+【表情（各キャラクター5枚）】
+・normal: gentle smile with mouth closed
+・smile: big bright smile with eyes slightly narrowed and mouth open
+・shy: blushing cheeks, eyes looking slightly away
+・surprise: wide round eyes, mouth slightly open
+・laugh: laughing heartily with eyes closed and mouth wide open
+
+【作る画像（この順番で30枚）】
+1. hinata_swim_normal.png = hinata, new swimsuit, normal
+2. hinata_swim_smile.png = hinata, new swimsuit, smile
+3. hinata_swim_shy.png = hinata, new swimsuit, shy
+4. hinata_swim_surprise.png = hinata, new swimsuit, surprise
+5. hinata_swim_laugh.png = hinata, new swimsuit, laugh
+6. nagi_swim_normal.png = nagi, new swimsuit, normal (cool, subtle smile)
+7. nagi_swim_smile.png = nagi, new swimsuit, smile (reserved, soft)
+8. nagi_swim_shy.png = nagi, new swimsuit, shy
+9. nagi_swim_surprise.png = nagi, new swimsuit, surprise
+10. nagi_swim_laugh.png = nagi, new swimsuit, laugh
+11. mahiru_swim_normal.png = mahiru, new swimsuit, normal (energetic)
+12. mahiru_swim_smile.png = mahiru, new swimsuit, smile
+13. mahiru_swim_shy.png = mahiru, new swimsuit, shy
+14. mahiru_swim_surprise.png = mahiru, new swimsuit, surprise
+15. mahiru_swim_laugh.png = mahiru, new swimsuit, laugh
+16. koharu_swim_normal.png = koharu, new swimsuit, normal (warm, gentle)
+17. koharu_swim_smile.png = koharu, new swimsuit, smile
+18. koharu_swim_shy.png = koharu, new swimsuit, shy
+19. koharu_swim_surprise.png = koharu, new swimsuit, surprise
+20. koharu_swim_laugh.png = koharu, new swimsuit, laugh
+21. shizuku_swim_normal.png = shizuku, new swimsuit, normal (confident, slightly proud)
+22. shizuku_swim_smile.png = shizuku, new swimsuit, smile
+23. shizuku_swim_shy.png = shizuku, new swimsuit, shy (pouting while blushing)
+24. shizuku_swim_surprise.png = shizuku, new swimsuit, surprise
+25. shizuku_swim_laugh.png = shizuku, new swimsuit, laugh
+26. kotori_swim_normal.png = kotori, new swimsuit, normal (cheerful junior)
+27. kotori_swim_smile.png = kotori, new swimsuit, smile
+28. kotori_swim_shy.png = kotori, new swimsuit, shy
+29. kotori_swim_surprise.png = kotori, new swimsuit, surprise
+30. kotori_swim_laugh.png = kotori, new swimsuit, laugh
+
+すべて保存したら、保存したファイル数（30）と、ファイル名の一覧を報告してください。

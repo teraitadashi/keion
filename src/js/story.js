@@ -295,8 +295,8 @@ var Story = (function () {
   // ===== 高3 =====
   M[24] = {
     start: async function () {
-      bg('gate'); UI.hide(); await R(['n:4月。高校最後の春。校門の桜は、今年も満開だ。', 'm:…最後の一年。必ず、スニーカーエイジで頂点に立つ。']);
-      bg('clubroom'); await R(['kotori:smile:先輩！ 今年こそ、頂点ですね！', 'koharu:smile:マネージャーも、全力でサポートするよ！', 'shino:normal:最終学年だ。…迷う暇はない。全力でぶつかれ。']);
+      bg('gate'); UI.hide(); await R(['n:4月。高校最後の春。校門の桜は、今年も満開だ。', S.flags.saChampY2 ? 'm:…最後の一年。去年つかんだ頂点を、もう一度。連覇してみせる。' : 'm:…最後の一年。必ず、スニーカーエイジで頂点に立つ。']);
+      bg('clubroom'); await R([S.flags.saChampY2 ? 'kotori:smile:先輩！ 今年は連覇ですね！' : 'kotori:smile:先輩！ 今年こそ、頂点ですね！', 'koharu:smile:マネージャーも、全力でサポートするよ！', 'shino:normal:最終学年だ。…迷う暇はない。全力でぶつかれ。']);
       if (S.flags.hinataPres) await R(['hinata:smile:部長として、全力で応援するよ。…でも、ライバルとしても、負けない！']);
     },
     end: async function () {
@@ -433,10 +433,11 @@ var Story = (function () {
     await R(['n:リハーサルのステージ袖。バンドの三人で、円陣を組んだ。', 'm:…ここまで来られたのは、みんなのおかげだ。', S.bass + ':' + (S.bass === 'nagi' ? 'normal:…ここまで来たら、悔いなく鳴らし切ろう。' : S.bass === 'ren' ? 'normal:…最後まで、支える。' : 'laugh:思いっきり楽しもうぜ！'), S.drum + ':' + (S.drum === 'mahiru' ? 'laugh:全力でドラム、叩き切る！' : S.drum === 'go' ? 'laugh:ガハハ！ 最高の音を出すぞ！' : 'smile:僕のリズムで、会場を揺らすよ。')]);
     var g = favGirl(); if (g) { var cur = S.outfit[g]; await nar('客席では、' + CH[g].name + 'が、手作りのうちわを掲げて待っている。'); }
     var songs = y === 2 ? ['last', 'mirai'] : ['last'];
-    var r = await contest({ title: 'we are SNEAKER AGES 全国大会', bg: 'final', songs: songs, field: ['grand', 'zenith', 'oni', 'phoenix', 'lunar', 'sunset', 'nanamachi', 'kamiya', 'milky'], size: 20, passRank: 3, passText: '入賞', boost: y === 2 ? 9 : 30 });
+    var r = await contest({ title: 'we are SNEAKER AGES 全国大会', bg: 'final', songs: songs, field: ['grand', 'zenith', 'oni', 'phoenix', 'lunar', 'sunset', 'nanamachi', 'kamiya', 'milky'], size: 20, passRank: 3, passText: '入賞', boost: y === 2 ? 3 : 15 }); // 高3は100円課金（SP+1500）＋腕前85%なら必ず勝てる強さ、高2は課金や高い腕前でやっと届く強さ
     var label = r.rank === 1 ? 'グランプリ' : r.rank === 2 ? '準グランプリ' : r.rank <= 5 ? '入賞' : '出場';
     S.res.sa = label + '（' + r.rank + '位）'; S.flags.saChampion = r.rank === 1 ? 1 : 0;
-    if (r.rank === 1) { await R(['anno:normal:第6回 we are SNEAKER AGES 全国大会、グランプリは…', 'anno:normal:県立星ヶ丘高校、STAR HILLS！', 'n:歓声が、ホールを揺らした。', 'koharu:surprise:やった…！ やったよ、%ME%くん！', 'm:……俺たち、頂点に、立ったんだ。']); SND.fanfare(); UI.cg('win'); await wait(window.__auto ? 0 : 1200); UI.cgOff(); }
+    if (y === 1) { S.res.saY2 = S.res.sa; S.flags.saChampY2 = r.rank === 1 ? 1 : 0; S.flags.saChampion = 0; }
+    if (r.rank === 1) { await R(['anno:normal:第' + (y === 1 ? 5 : 6) + '回 we are SNEAKER AGES 全国大会、グランプリは…', 'anno:normal:県立星ヶ丘高校、STAR HILLS！', 'n:歓声が、ホールを揺らした。', 'koharu:surprise:やった…！ やったよ、%ME%くん！', 'm:……俺たち、頂点に、立ったんだ。']); SND.fanfare(); UI.cg('win'); await wait(window.__auto ? 0 : 1200); UI.cgOff(); }
     else if (r.rank <= 3) await R(['n:結果は、' + label + '。悔しさと、やり切った満足感が、胸の中で混ざり合った。', 'm:…あと一歩、届かなかった。', 'koharu:normal:…でも、最高のステージだったよ。']);
     else await R(['n:結果は、' + r.rank + '位。…全国の壁は、厚かった。', 'm:…それでも、ここに立てたことは、一生の誇りだ。']);
     await Events.bandSay(r.rank <= 3 ? 'good' : 'bad');
@@ -505,11 +506,13 @@ var Story = (function () {
       UI.cg('end_' + S.gf); var g2 = S.gf, nm = CH[g2].name;
       await R(['n:卒業から数年後。大きなホールのステージの袖で、' + nm + 'が、そっと言った。', CF[g2].epi, 'm:ああ。…ずっと、そばで聴いていてくれ。']);
       if (champ) await R(['n:高3の冬、スニーカーエイジの頂点に立った日のことを、ふたりは今でも、鮮明に覚えている。']);
+      else if (S.flags.saChampY2) await R(['n:高2の冬、スニーカーエイジの頂点に立った日のことを、ふたりは今でも、鮮明に覚えている。']);
       else await R(['n:頂点には届かなかったけれど、ふたりで積み上げた毎日が、何よりの宝物になった。']);
       UI.cgOff();
     } else {
       await R(['n:卒業から数年後。街のライブハウスのステージで、' + S.first + 'は、今日もギターを鳴らしている。']);
       if (champ) await R(['n:高3の冬、スニーカーエイジの頂点に立った。…あの日の景色を、忘れたことはない。']);
+      else if (S.flags.saChampY2) await R(['n:高2の冬、スニーカーエイジの頂点に立った。…あの日の景色を、忘れたことはない。']);
       else await R(['n:頂点には届かなかったけれど、あの3年間の音は、いまも胸の奥で鳴り続けている。']);
     }
     bg('black'); UI.hide(); var t = '<h2>🎸 THE END</h2><div class="sub">' + esc(S.fam + ' ' + S.first) + 'の3年間の物語は、ここで一区切り。<br>スニーカーエイジ：<b>' + (S.res.sa || '―') + '</b>' + (S.gf ? '<br>恋人：<b>' + CH[S.gf].full + '</b>' : '') + '<br>バンド：' + esc(bandName()) + '（' + CH[S.bass].name + '・' + CH[S.drum].name + '）</div>';

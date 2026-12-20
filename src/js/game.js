@@ -25,7 +25,8 @@ function yearOf() { return monthInfo(S.m).y; }
 function monOf() { return monthInfo(S.m).mon; }
 /* ---- バンド力：学年の地力＋スキルポイント（SP）。SPを使う（プレゼント・デート）と弱くなる。リズムゲームの判定が少し広がり、得点に上乗せされる ---- */
 function homeRating(sp) {
-  if (sp == null) sp = S.sp; var d = monthInfo(S.m), inYear = S.m % 12;
+  if (sp == null) sp = S.sp; sp = Math.max(sp, S.paidSp || 0); // 円で補充したSPのぶんのバンド力は、デートやプレゼントで使っても下がらない
+  var d = monthInfo(S.m), inYear = S.m % 12;
   return +(BAL.baseRating[d.y] + inYear * BAL.monthGrow + Math.min(BAL.spRatingCap, Math.max(0, sp) / BAL.spPerRating)).toFixed(2);
 }
 function bandPower(sp) { return Math.round(homeRating(sp) * 20); }
@@ -238,12 +239,12 @@ var Act = {
 
 /* ---- SPの補充（アプリ内課金・消耗型） ---- */
 async function spShop() {
-  var html = '<h2>💎 スキルポイント（SP）を補充</h2><div class="sub">SPが多いほどバンド力が上がり、リズムゲームの判定が甘く、得点が伸びます。プレゼントやデートで使って下がったときも、すぐ取り戻せます。<br>いまのSP <b>' + S.sp + '</b>（バンド力 ' + bandPower() + '）</div>';
+  var html = '<h2>💎 スキルポイント（SP）を補充</h2><div class="sub">SPが多いほどバンド力が上がり、リズムゲームの判定が甘く、得点が伸びます。円で補充したSPのぶんのバンド力は、プレゼントやデートでSPを使っても下がりません。<br>いまのSP <b>' + S.sp + '</b>（バンド力 ' + bandPower() + '）</div>';
   var r = await UI.sheet(html, [{ id: 'buy', html: '<span class="ic">💎</span><span class="t">SP +' + IAP_SP_AMOUNT + '<small>' + Store.price(IAP_SP, IAP_SP_YEN) + '（何回でも購入できます）</small></span>', cls: 'gold' }, { id: 'back', t: 'もどる', cls: 'c' }], true);
   if (r !== 'buy') return;
   UI.toast('購入手続き中…');
   var res = await Store.buySp();
-  if (res.ok) { S.buys++; addSp(IAP_SP_AMOUNT, '補充しました！ありがとう！'); save(true); }
+  if (res.ok) { S.buys++; S.paidSp = (S.paidSp || 0) + IAP_SP_AMOUNT; addSp(IAP_SP_AMOUNT, '補充しました！ありがとう！'); save(true); }
   else if (!res.cancel) UI.toast(res.msg || '購入できませんでした');
 }
 /* ---- 広告（高1の7月から毎月はじめに1回。前に広告削除の案内） ---- */
